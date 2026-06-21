@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 public class User {
 
     @Id
-    private Long id;
+    private String id;
     @Column(unique = true, nullable = false)
     private String username;
     @Column(nullable = false)
@@ -21,14 +21,16 @@ public class User {
     private String fullName;
     private String role; // "ADMIN" hoặc "STAFF"
     @Column(name = "admin_id")
-    private Long adminId;
+    private String adminId;
+    @Column(name = "working_time")
+    private String workingTime;
 
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -64,11 +66,11 @@ public class User {
         this.role = role;
     }
 
-    public Long getAdminId() {
+    public String getAdminId() {
         return adminId;
     }
 
-    public void setAdminId(Long adminId) {
+    public void setAdminId(String adminId) {
         this.adminId = adminId;
     }
 }

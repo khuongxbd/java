@@ -22,7 +22,7 @@ public class Product {
     private String image;
 
     @Column(name = "admin_id")
-    private Long adminId;
+    private String adminId;
 
     @ManyToOne
     @JoinColumn(name = "staff_id")
@@ -76,11 +76,11 @@ public class Product {
         this.image = image;
     }
 
-    public Long getAdminId() {
+    public String getAdminId() {
         return adminId;
     }
 
-    public void setAdminId(Long adminId) {
+    public void setAdminId(String adminId) {
         this.adminId = adminId;
     }
 

@@ -23,7 +23,7 @@ public class ChatController {
     private UserRepository userRepository;
 
     // Hàm phụ để xác định ID của Admin tối cao quản lý nhóm này
-    private Long getGroupId(UserDetails userDetails) {
+    private String getGroupId(UserDetails userDetails) {
         User user = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
         // Nếu là ADMIN, mã nhóm chính là ID của mình. Nếu là STAFF, mã nhóm là adminId của mình.
         return "ADMIN".equals(user.getRole()) ? user.getId() : user.getAdminId();
@@ -35,19 +35,19 @@ public class ChatController {
         return "shop/chat";
     }
 
-    @PostMapping("/send")
-    @ResponseBody
-    public void sendMessage(@RequestParam String text, @AuthenticationPrincipal UserDetails userDetails) {
-        Long groupId = getGroupId(userDetails);
-        // Gửi kèm thông tin nhóm chat qua Socket
-        chatService.pushToSocket(userDetails.getUsername(), text, groupId);
-    }
-
-    @GetMapping("/sync")
-    @ResponseBody
-    public List<String> synchronizeMessages(@AuthenticationPrincipal UserDetails userDetails) {
-        Long groupId = getGroupId(userDetails);
-        // Chỉ lấy các tin nhắn thuộc nhóm của Admin mình phụ thuộc vào
-        return chatService.getMessagesByGroup(groupId);
-    }
+//    @PostMapping("/send")
+//    @ResponseBody
+//    public void sendMessage(@RequestParam String text, @AuthenticationPrincipal UserDetails userDetails) {
+//        String groupId = getGroupId(userDetails);
+//        // Gửi kèm thông tin nhóm chat qua Socket
+//        chatService.pushToSocket(userDetails.getUsername(), text, groupId);
+//    }
+//
+//    @GetMapping("/sync")
+//    @ResponseBody
+//    public List<String> synchronizeMessages(@AuthenticationPrincipal UserDetails userDetails) {
+//        String groupId = getGroupId(userDetails);
+//        // Chỉ lấy các tin nhắn thuộc nhóm của Admin mình phụ thuộc vào
+//        return chatService.getMessagesByGroup(groupId);
+//    }
 }

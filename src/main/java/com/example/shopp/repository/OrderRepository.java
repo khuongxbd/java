@@ -16,8 +16,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query(value = "SELECT SUM(total_price) FROM orders WHERE MONTH(order_date) = :month AND YEAR(order_date) = :year", nativeQuery = true)
     Double getRevenueByMonthAndYear(@Param("month") int month, @Param("year") int year);
 
-    List<Order> findByStaffId(Long staffId);
+    List<Order> findByStaffId(String staffId);
 
     @Query("SELECT o FROM Order o WHERE o.staff.id = :staffId AND o.orderDate BETWEEN :start AND :end")
-    List<Order> findByStaffAndDateRange(Long staffId, LocalDateTime start, LocalDateTime end);
+    List<Order> findByStaffAndDateRange(String staffId, LocalDateTime start, LocalDateTime end);
+
+    List<Order> findAllByOrderByOrderDateDesc();
 }

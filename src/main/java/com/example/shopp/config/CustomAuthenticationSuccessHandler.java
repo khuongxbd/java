@@ -14,13 +14,14 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws IOException {
-        Set<String> roles = AuthorityUtils.authorityListToSet(authentication.getAuthorities());
+        String role = authentication.getAuthorities().toString(); // Lấy quyền: [ROLE_ADMIN] hoặc [ROLE_STAFF]
 
-        // Điều hướng dựa trên vai trò
-        if (roles.contains("ROLE_ADMIN")) {
+        if (role.contains("ROLE_ADMIN")) {
             response.sendRedirect("/admin/dashboard");
+        } else if (role.contains("ROLE_STAFF")) {
+            response.sendRedirect("/staff/dashboard");
         } else {
-            response.sendRedirect("/sales"); // Nhân viên vào thẳng quầy bán hàng
+            response.sendRedirect("/login");
         }
     }
 }

@@ -1,11 +1,13 @@
 package com.example.shopp.controller;
 
+import com.example.shopp.model.ChatMessage;
 import com.example.shopp.model.Order;
 import com.example.shopp.model.Product;
 import com.example.shopp.model.User;
 import com.example.shopp.repository.OrderRepository;
 import com.example.shopp.repository.ProductRepository;
 import com.example.shopp.repository.UserRepository;
+import com.example.shopp.repository.ChatRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -27,6 +29,7 @@ public class AdminController {
     @Autowired private ProductRepository productRepository;
     @Autowired private UserRepository userRepository;
     @Autowired private OrderRepository orderRepository;
+    @Autowired private ChatRepository chatRepository;
     @Autowired private PasswordEncoder passwordEncoder;
 
     private static final String UPLOAD_DIR = "src/main/resources/static/uploads/";
@@ -45,6 +48,9 @@ public class AdminController {
         // Nạp sẵn dữ liệu cho các tab
         model.addAttribute("products", productRepository.findAll());
         model.addAttribute("staffs", userRepository.findByAdminId(admin.getId()));
+
+        List<Order> histories = orderRepository.findAllByOrderByOrderDateDesc();
+        model.addAttribute("histories", histories);
 
         return "admin/dashboard";
     }
@@ -93,6 +99,42 @@ public class AdminController {
         });
     }
 
+    @PostMapping("/staffs/save")
+    public String saveStaff(@ModelAttribute User staff) {
+        // 1. Cố định quyền là nhân viên
+        staff.setRole("STAFF");
+
+        // 2. Lấy ID của Admin (đã được HTML form tự động truyền lên qua thẻ hidden)
+        String currentAdminId = staff.getAdminId();
+
+        // 3. Đếm số lượng nhân viên hiện tại của RIÊNG admin này
+        long currentStaffCount = userRepository.countByRoleAndAdminId("STAFF", currentAdminId);
+
+        // 4. Tạo ID mới = (Số thứ tự tiếp theo) + (ID của Admin)
+        // Ví dụ: currentAdminId là "avd", đã có 2 nhân viên -> (2 + 1) + "avd" = "3avd"
+        String generatedId = (currentStaffCount + 1) + currentAdminId;
+
+        // 5. Gán ID vừa chế tạo vào nhân viên
+        staff.setId(generatedId);
+
+        String encodedPassword = passwordEncoder.encode(staff.getPassword());
+        staff.setPassword(encodedPassword);
+
+        // 6. Lưu vào cơ sở dữ liệu
+        userRepository.save(staff);
+
+        return "redirect:/admin/dashboard";
+    }
+
+    // 3. Xử lý xóa tài khoản nhân viên theo ID
+    @GetMapping("/staffs/delete/{id}")
+    public String deleteStaff(@PathVariable String id) {
+        // Thực hiện xóa tài khoản nhân viên khỏi hệ thống
+        userRepository.deleteById(id);
+
+        return "redirect:/admin/dashboard";
+    }
+
     @GetMapping("/products/delete/{id}")
     public String deleteProduct(@PathVariable Long id) {
         productRepository.deleteById(id);
@@ -100,7 +142,7 @@ public class AdminController {
     }
 
     @GetMapping("/staffs/details/{id}")
-    public String viewStaffDetails(@PathVariable Long id, Model model) {
+    public String viewStaffDetails(@PathVariable String id, Model model) {
         User staff = userRepository.findById(id).orElseThrow();
         List<Order> orders = orderRepository.findByStaffId(id);
 
@@ -150,5 +192,32 @@ public class AdminController {
         }
         userRepository.save(admin);
         return "redirect:/admin/dashboard?tab=profile";
+    }
+
+    // Lấy danh sách tin nhắn để hiển thị lên màn hình
+    @GetMapping("/chat/messages")
+    @ResponseBody
+    public List<ChatMessage> getMessages(@AuthenticationPrincipal UserDetails userDetails) {
+        User admin = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
+        // Admin muốn xem hết tin nhắn của cửa hàng mình
+        return chatRepository.findByAdminGroupIdOrderByTimestampAsc(admin.getId());
+    }
+
+    // Gửi tin nhắn
+    @PostMapping("/chat/send")
+    @ResponseBody
+    public String sendMessage(@RequestParam String receiver,
+                              @RequestParam String content,
+                              @AuthenticationPrincipal UserDetails userDetails) {
+        User admin = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
+
+        ChatMessage msg = new ChatMessage();
+        msg.setSender(userDetails.getUsername());
+        msg.setContent(content);
+        msg.setReceiver(receiver); // "ALL" hoặc username
+        msg.setAdminGroupId(admin.getId()); // Gán theo ID của admin đang login
+
+        chatRepository.save(msg);
+        return "success";
     }
 }
