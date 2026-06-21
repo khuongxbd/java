@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ thống Quản trị Tổng hợp - Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .sidebar { height: 100vh; background: #212529; color: white; position: fixed; }
+        .sidebar .nav-link { color: #adb5bd; }
+        .sidebar .nav-link.active { background: #0d6efd; color: white; }
+        .main-content { margin-left: 240px; padding: 20px; }
+        .product-img { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar d-flex flex-column p-3" style="width: 240px;">
+    <h4 class="text-center py-3 border-bottom">SHOPP ADMIN</h4>
+    <ul class="nav nav-pills flex-column mb-auto" id="adminTab" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start active" id="notify-tab" data-bs-toggle="tab" data-bs-target="#notify" type="button">🔔 Thông báo</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button">📦 Hàng hóa</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button">📊 Thống kê</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start" id="staffs-tab" data-bs-toggle="tab" data-bs-target="#staffs" type="button">👥 Nhân viên</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start" id="chat-tab" data-bs-toggle="tab" data-bs-target="#chat" type="button">💬 Phòng Chat</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button">👤 Cá nhân</button>
+        </li>
+    </ul>
+    <hr>
+    <a href="/logout" class="btn btn-danger w-100">Đăng xuất</a>
+</div>
+
+<div class="main-content">
+    <div class="tab-content" id="adminTabContent">
+
+        <div class="tab-pane fade show active" id="notify" role="tabpanel">
+            <h3>🔔 Trung tâm Cảnh báo Hệ thống</h3>
+            <div class="mt-4">
+                <div th:each="p : ${notifications}" class="alert alert-warning d-flex justify-content-between align-items-center shadow-sm">
+                    <span>⚠️ Mặt hàng <strong><span th:text="${p.name}"></span></strong> trong kho hiện tại chỉ còn lại <strong><span th:text="${p.quantity}"></span></strong> sản phẩm! Vui lòng nhập thêm hàng.</span>
+                    <span class="badge bg-danger">SẮP HẾT HÀNG</span>
+                </div>
+                <div th:if="${#lists.isEmpty(notifications)}" class="alert alert-success">
+                    ✅ Hệ thống vận hành ổn định. Không có mặt hàng nào sắp hết kho!
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="products" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>📦 Quản lý Danh mục Hàng hóa</h3>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal" onclick="clearProductForm()">+ Thêm hàng hóa mới</button>
+            </div>
+            <table class="table table-bordered table-hover bg-white text-center align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá bán</th>
+                    <th>Số lượng kho</th>
+                    <th>Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}">
+                    <td><img th:src="${p.image != null ? p.image : '/css/default-prod.png'}" class="product-img"></td>
+                    <td th:text="${p.name}"></td>
+                    <td th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    <td th:text="${p.quantity}"></td>
+                    <td>
+                        <button class="btn btn-sm btn-warning"
+                                th:data-id="${p.id}"
+                                th:data-name="${p.name}"
+                                th:data-price="${p.price}"
+                                th:data-qty="${p.quantity}"
+                                onclick="editProductFromBtn(this)">
+                            Sửa
+                        </button>
+                        <a th:href="@{/admin/products/delete/{id}(id=${p.id})}" class="btn btn-sm btn-danger" onclick="return confirm('Xóa mặt hàng này?')">Xóa</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="tab-pane fade" id="reports" role="tabpanel">
+            <h3>📊 Thống kê Doanh thu Bán hàng</h3>
+            <div class="row g-3 my-3">
+                <div class="col-md-5">
+                    <label class="form-label">Xem theo ngày:</label>
+                    <div class="input-group">
+                        <input type="date" id="searchDate" class="form-control">
+                        <button class="btn btn-dark" onclick="fetchRevenue('date')">Xem báo cáo</button>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Xem theo tháng/năm:</label>
+                    <div class="input-group">
+                        <input type="number" id="searchMonth" class="form-control" placeholder="Tháng (1-12)">
+                        <input type="number" id="searchYear" class="form-control" placeholder="Năm (2026)">
+                        <button class="btn btn-dark" onclick="fetchRevenue('month')">Xem báo cáo</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card mt-4 bg-primary text-white text-center p-4" style="max-width: 400px;">
+                <h5>TỔNG DOANH THU ĐẠT ĐƯỢC</h5>
+                <h2 id="revenueResult">0 đ</h2>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="staffs" role="tabpanel">
+            <h3>👥 Đội ngũ Nhân viên thuộc quyền</h3>
+        </div>
+
+        <div class="tab-pane fade" id="chat" role="tabpanel">
+            <h3>💬 Tổng đài Nhắn tin Điều hành Nội bộ</h3>
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <label class="form-label">Chế độ nhắn:</label>
+                    <select id="chatTarget" class="form-select">
+                        <option value="ALL">📢 Gửi toàn bộ nhân viên (Broadcast)</option>
+                        <option th:each="s : ${staffs}" th:value="${s.username}" th:text="'🔒 Gửi riêng: ' + ${s.fullName}"></option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="profile" role="tabpanel">
+            <h3>👤 Hồ sơ Cá nhân (Tài khoản Gốc)</h3>
+            <form th:action="@{/admin/profile/update}" method="post" enctype="multipart/form-data" class="mt-4" style="max-width: 500px;">
+                <div class="mb-3">
+                    <label class="form-label">Mã số Admin (Tự quản lý):</label>
+                    <input type="text" class="form-control" th:value="${admin.id}" disabled>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tên hiển thị công việc:</label>
+                    <input type="text" name="fullName" class="form-control" th:value="${admin.fullName}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Thay đổi ảnh đại diện:</label>
+                    <input type="file" name="avatarFile" class="form-control" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-success">Cập nhật thông tin</button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/admin/products/save}" method="post" enctype="multipart/form-data" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="mTitle">Thông tin Hàng hóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="id" id="pId">
+                <div class="mb-3">
+                    <label class="form-label">Tên sản phẩm:</label>
+                    <input type="text" name="name" id="pName" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Giá bán (VNĐ):</label>
+                    <input type="number" name="price" id="pPrice" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Số lượng nhập kho:</label>
+                    <input type="number" name="quantity" id="pQuantity" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Hình ảnh sản phẩm:</label>
+                    <input type="file" name="imageFile" class="form-control" accept="image/*">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" class="btn btn-primary">Lưu lại</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function clearProductForm() {
+        document.getElementById("pId").value = "";
+        document.getElementById("pName").value = "";
+        document.getElementById("pPrice").value = "";
+        document.getElementById("pQuantity").value = "";
+    }
+
+    function editProduct(id, name, price, qty) {
+        document.getElementById("pId").value = id;
+        document.getElementById("pName").value = name;
+        document.getElementById("pPrice").value = price;
+        document.getElementById("pQuantity").value = qty;
+        new bootstrap.Modal(document.getElementById('productModal')).show();
+    }
+
+    function fetchRevenue(type) {
+        let url = '/admin/reports?';
+        if (type === 'date') {
+            url += 'date=' + document.getElementById("searchDate").value;
+        } else {
+            url += 'month=' + document.getElementById("searchMonth").value + '&year=' + document.getElementById("searchYear").value;
+        }
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("revenueResult").innerText = data.toLocaleString('vi-VN') + " đ";
+            });
+    }
+
+    function editProductFromBtn(btn) {
+        const id = btn.getAttribute('data-id');
+        const name = btn.getAttribute('data-name');
+        const price = btn.getAttribute('data-price');
+        const qty = btn.getAttribute('data-qty');
+
+        editProduct(id, name, price, qty);
+    }
+</script>
+</body>
+</html>

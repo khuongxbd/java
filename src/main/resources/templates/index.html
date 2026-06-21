@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Bảng Điều Khiển - Shopp</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand fw-bold" href="#">🛒 SHOPP MANAGEMENT</a>
+    <div class="d-flex align-items-center text-white">
+        <span class="me-3">Xin chào, <strong th:text="${#authentication.name}">User</strong>!</span>
+        <a th:href="@{/logout}" class="btn btn-sm btn-outline-danger">Đăng xuất</a>
+    </div>
+</nav>
+
+<div class="container mt-3" th:if="${message}">
+    <div class="alert alert-info" th:text="${message}"></div>
+</div>
+
+<div class="container mt-5">
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="p-4 bg-white rounded shadow-sm">
+                <h2>Chào mừng quay trở lại hệ thống!</h2>
+                <p class="text-muted">Hệ thống đang hoạt động ổn định. Chọn chức năng làm việc bên dưới.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-success fw-bold">🛒 Quầy Bán Hàng</h5>
+                    <p class="card-text text-muted">Tạo đơn hàng mới, chọn sản phẩm và bấm thanh toán cho khách hàng.</p>
+                    <a th:href="@{/sales}" class="btn btn-success btn-sm">Vào quầy bán</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4" sec:authorize="hasRole('ADMIN')">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-primary fw-bold">📦 Quản Lý Kho</h5>
+                    <p class="card-text text-muted">Thêm mới sản phẩm, sửa đổi thông tin giá cả và cập nhật số lượng tồn kho.</p>
+                    <a th:href="@{/admin/products}" class="btn btn-primary btn-sm">Quản lý sản phẩm</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4" sec:authorize="hasRole('ADMIN')">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-danger fw-bold">📊 Thống Kê & Báo Cáo</h5>
+                    <p class="card-text text-muted">Xuất dữ liệu hóa đơn doanh thu ra file Excel/CSV bằng công nghệ chạy ngầm.</p>
+                    <a th:href="@{/admin/export-report}" class="btn btn-danger btn-sm">Tải file báo cáo</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
