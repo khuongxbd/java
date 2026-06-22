@@ -21,6 +21,9 @@ public class Order {
     private LocalDateTime orderDate;
     private Double totalPrice;
 
+    @Column(length = 500)
+    private String invoicePath;
+
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")
     private List<OrderItem> items;

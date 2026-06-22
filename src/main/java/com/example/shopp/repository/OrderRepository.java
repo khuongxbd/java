@@ -19,7 +19,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByStaffId(String staffId);
 
     @Query("SELECT o FROM Order o WHERE o.staff.id = :staffId AND o.orderDate BETWEEN :start AND :end")
-    List<Order> findByStaffAndDateRange(String staffId, LocalDateTime start, LocalDateTime end);
+    List<Order> findByStaffAndDateRange(@Param("staffId") String staffId, @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
     List<Order> findAllByOrderByOrderDateDesc();
 }

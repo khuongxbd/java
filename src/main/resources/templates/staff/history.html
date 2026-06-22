@@ -14,6 +14,7 @@
                     <th>Khách Hàng</th>
                     <th class="text-start">Chi Tiết Mặt Hàng</th>
                     <th>Tổng Doanh Thu</th>
+                    <th>Hóa Đơn</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -23,11 +24,19 @@
                     <td class="fw-bold text-slate-800 th-name-truncate" th:text="${h.customerName}"></td>
                     <td class="text-start">
                         <div class="product-inline-list">
-                                <span th:each="item : ${h.items}" class="product-pill-tag shadow-sm"
-                                      th:text="${item.product.name} + ' (x' + ${item.quantity} + ')'"></span>
+                                <a th:each="item : ${h.items}" class="product-pill-tag shadow-sm text-decoration-none"
+                                   th:href="@{/products/{id}(id=${item.product.id})}"
+                                   th:text="${item.product.name} + ' (x' + ${item.quantity} + ')'"
+                                   target="_blank"></a>
                         </div>
                     </td>
                     <td class="text-emerald fw-extrabold text-end pe-4" th:text="${#numbers.formatDecimal(h.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    <td>
+                        <a th:if="${h.invoicePath != null and !h.invoicePath.isEmpty()}"
+                           th:href="@{/staff/orders/invoice/{id}(id=${h.id})}"
+                           class="btn btn-sm btn-outline-primary rounded-pill"><i class="fa-solid fa-download me-1"></i>Tải</a>
+                        <span th:if="${h.invoicePath == null or h.invoicePath.isEmpty()}" class="text-muted small">-</span>
+                    </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(histories)}">
                     <td colspan="5" class="text-muted py-5 text-center">Bạn chưa thực hiện giao dịch nào hôm nay.</td>

@@ -14,6 +14,7 @@
                     <th>Nhân Viên Lập</th>
                     <th class="text-start">Chi Tiết Hóa Đơn (Số lượng)</th>
                     <th>Tổng Thu Hệ Thống</th>
+                    <th>Hóa Đơn</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -28,6 +29,12 @@
                         </ul>
                     </td>
                     <td class="text-emerald fw-extrabold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    <td>
+                        <a th:if="${order.invoicePath != null and !order.invoicePath.isEmpty()}"
+                           th:href="@{/admin/orders/invoice/{id}(id=${order.id})}"
+                           class="btn btn-sm btn-outline-primary rounded-pill"><i class="fa-solid fa-download me-1"></i>Tải</a>
+                        <span th:if="${order.invoicePath == null or order.invoicePath.isEmpty()}" class="text-muted small">-</span>
+                    </td>
                 </tr>
                 </tbody>
             </table>

@@ -1,9 +1,38 @@
 <div th:fragment="notify" class="max-w-4xl mx-auto">
-    <div class="d-flex align-items-center mb-4">
-        <h4 class="fw-bold text-slate-800 m-0"><i class="fa-solid fa-triangle-exclamation text-amber me-2"></i>Cảnh Báo Hệ Thống</h4>
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h4 class="fw-bold text-slate-800 m-0"><i class="fa-solid fa-triangle-exclamation text-amber me-2"></i>Thông Báo Hệ Thống</h4>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="markAllRead()">
+            <i class="fa-solid fa-check-double me-1"></i>Đánh dấu tất cả đã đọc
+        </button>
     </div>
 
-    <div class="space-y-3">
+    <!-- Thông báo từ DB (do Background Service tạo) -->
+    <div class="mb-4">
+        <h6 class="text-muted fw-bold mb-3"><i class="fa-solid fa-bell me-2"></i>Thông báo tự động (<span th:text="${unreadCount}">0</span> chưa đọc)</h6>
+        <div th:each="noti : ${dbNotifications}" class="card d-flex flex-row align-items-start p-3 mb-2 border-start border-4"
+             th:classappend="${noti.read ? 'border-secondary bg-light' : 'border-warning bg-white'}">
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge rounded-pill px-2 py-1 small"
+                          th:classappend="${noti.type == 'LOW_STOCK' ? 'bg-warning text-dark' : 'bg-info text-white'}"
+                          th:text="${noti.type == 'LOW_STOCK' ? 'TỒN KHO THẤP' : 'HỆ THỐNG'}"></span>
+                    <small class="text-muted font-monospace" th:text="${#temporals.format(noti.createdAt, 'dd/MM HH:mm')}"></small>
+                </div>
+                <p class="mb-0" th:classappend="${noti.read ? 'text-muted' : 'text-dark fw-semibold'}" th:text="${noti.message}"></p>
+            </div>
+            <button th:if="${!noti.read}" class="btn btn-sm btn-outline-success ms-2" th:onclick="'markRead(' + ${noti.id} + ')'" title="Đánh dấu đã đọc">
+                <i class="fa-solid fa-check"></i>
+            </button>
+        </div>
+        <div th:if="${#lists.isEmpty(dbNotifications)}" class="text-center py-4 text-muted">
+            <i class="fa-regular fa-bell-slash fs-3 mb-2 d-block"></i>
+            Chưa có thông báo nào từ hệ thống.
+        </div>
+    </div>
+
+    <!-- Thông báo tồn kho thấp (realtime từ Controller) -->
+    <div class="mb-3">
+        <h6 class="text-muted fw-bold mb-3"><i class="fa-solid fa-warehouse me-2"></i>Sản phẩm sắp hết hàng (Realtime)</h6>
         <div th:each="p : ${notifications}" class="card card-stat d-flex flex-row align-items-center justify-content-between p-4 mb-3 border-start border-danger border-4">
             <div>
                 <span class="badge bg-rose-soft text-rose rounded-pill px-3 py-1 mb-2 fw-bold">SẮP HẾT KHO</span>

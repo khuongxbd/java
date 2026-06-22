@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liên hệ - SHOPP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #4f46e5; --text: #1e293b; --text-muted: #94a3b8; }
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #fafafa; color: var(--text); }
+        .site-nav { background: #111827; }
+        .site-nav .navbar { padding: 14px 0; }
+        .site-nav .nav-links { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+        .site-nav .nav-links a { color: rgba(255,255,255,.65); text-decoration: none; font-size: .875rem; font-weight: 500; padding: 6px 16px; border-radius: 8px; transition: all .2s; }
+        .site-nav .nav-links a:hover, .site-nav .nav-links a.active { color: #fff; background: rgba(255,255,255,.08); }
+        .site-nav .brand { font-weight: 800; font-size: 1.15rem; color: #fff; text-decoration: none; letter-spacing: -.5px; }
+        .site-nav .brand i { color: var(--accent); }
+        .btn-login { border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: .8rem; font-weight: 600; padding: 7px 20px; border-radius: 8px; transition: all .2s; }
+        .btn-login:hover { background: #fff; color: #111827; border-color: #fff; }
+        footer { background: #fff; border-top: 1px solid #f1f5f9; padding: 24px 0; color: var(--text-muted); font-size: .8rem; }
+        .form-control, .form-control:focus { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; font-size: .9rem; }
+        .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+        .btn-send { background: var(--accent); color: #fff; font-weight: 700; font-size: .9rem; border: none; border-radius: 10px; padding: 11px 32px; transition: opacity .2s; }
+        .btn-send:hover { opacity: .85; color: #fff; }
+    </style>
+</head>
+<body>
+
+<div class="site-nav">
+    <div class="container">
+        <nav class="navbar d-flex align-items-center justify-content-between">
+            <a class="brand" th:href="@{/}"><i class="fa-solid fa-bag-shopping me-2"></i>SHOPP</a>
+            <ul class="nav-links d-none d-md-flex">
+                <li><a th:href="@{/}">Trang chủ</a></li>
+                <li><a th:href="@{/}">Sản phẩm</a></li>
+                <li><a th:href="@{/about}">Giới thiệu</a></li>
+                <li><a th:href="@{/contact}" class="active">Liên hệ</a></li>
+            </ul>
+            <a th:href="@{/login}" class="btn-login text-decoration-none">
+                <i class="fa-solid fa-right-to-bracket me-1"></i>Đăng nhập
+            </a>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5" style="max-width: 860px;">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold mb-2" style="letter-spacing:-.5px;">Liên hệ với chúng tôi</h2>
+        <p class="text-muted" style="font-size:.95rem;">Bạn có câu hỏi hoặc góp ý? Hãy gửi tin nhắn cho SHOPP.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Form -->
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Họ và tên</label>
+                        <input type="text" class="form-control" placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email</label>
+                        <input type="email" class="form-control" placeholder="email@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Nội dung</label>
+                        <textarea class="form-control" rows="5" placeholder="Nhập nội dung liên hệ..."></textarea>
+                    </div>
+                    <button type="button" class="btn-send"><i class="fa-solid fa-paper-plane me-2"></i>Gửi tin nhắn</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div style="color:var(--accent); margin-top:2px;"><i class="fa-solid fa-location-dot"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Địa chỉ</h6>
+                        <p class="text-muted small mb-0">123 Đường Lê Lợi, Quận 1,<br>TP. Hồ Chí Minh</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div style="color:var(--accent); margin-top:2px;"><i class="fa-solid fa-phone"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Điện thoại</h6>
+                        <p class="text-muted small mb-0">(+84) 28 1234 5678</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex align-items-start gap-3">
+                    <div style="color:var(--accent); margin-top:2px;"><i class="fa-solid fa-envelope"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Email</h6>
+                        <p class="text-muted small mb-0">support@shopp.vn</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center">
+    <p class="mb-0">&copy; 2026 SHOPP — Hệ thống quản lý bán hàng</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

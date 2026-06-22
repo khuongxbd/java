@@ -2,7 +2,9 @@ package com.example.shopp.controller;
 
 import com.example.shopp.model.*;
 import com.example.shopp.repository.*;
+import com.example.shopp.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -11,9 +13,16 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.List;
+
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 
 @Controller
 @RequestMapping("/admin")
@@ -24,8 +33,10 @@ public class AdminController {
     @Autowired private OrderRepository orderRepository;
     @Autowired private ChatRepository chatRepository;
     @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private NotificationService notificationService;
 
-    private static final String UPLOAD_DIR = "src/main/resources/static/uploads/";
+    @Value("${upload.dir}")
+    private String uploadDir;
 
     // --- 1. TRANG DASHBOARD TỔNG ---
     @GetMapping("/dashboard")
@@ -51,6 +62,12 @@ public class AdminController {
         List<Order> histories = orderRepository.findAllByOrderByOrderDateDesc();
         model.addAttribute("histories", histories);
 
+        // Thông báo từ DB (do NotificationService chạy nền tạo)
+        List<Notification> dbNotifications = notificationService.getNotifications(admin.getId());
+        long unreadCount = notificationService.countUnread(admin.getId());
+        model.addAttribute("dbNotifications", dbNotifications);
+        model.addAttribute("unreadCount", unreadCount);
+
         return "admin/dashboard";
     }
 
@@ -66,7 +83,7 @@ public class AdminController {
             // Xử lý luồng đọc ghi file I/O bất đồng bộ an toàn
             if (!file.isEmpty()) {
                 String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-                Path uploadPath = Paths.get("D:/shopp-uploads/");
+                Path uploadPath = Paths.get(uploadDir);
                 if (!Files.exists(uploadPath)) {
                     Files.createDirectories(uploadPath);
                 }
@@ -164,7 +181,7 @@ public class AdminController {
         admin.setFullName(fullName);
 
         if (!file.isEmpty()) {
-            Path uploadPath = Paths.get(UPLOAD_DIR);
+            Path uploadPath = Paths.get(uploadDir);
             if (!Files.exists(uploadPath)) Files.createDirectories(uploadPath);
 
             String fileName = "avatar_" + admin.getId() + "_" + file.getOriginalFilename();
@@ -173,6 +190,42 @@ public class AdminController {
         }
         userRepository.save(admin);
         return "redirect:/admin/dashboard?tab=profile";
+    }
+
+    // --- THÔNG BÁO ---
+    @PostMapping("/notifications/read/{id}")
+    @ResponseBody
+    public String markNotificationRead(@PathVariable Long id) {
+        notificationService.markAsRead(id);
+        return "ok";
+    }
+
+    @PostMapping("/notifications/read-all")
+    @ResponseBody
+    public String markAllNotificationsRead(@AuthenticationPrincipal UserDetails userDetails) {
+        User admin = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
+        notificationService.markAllAsRead(admin.getId());
+        return "ok";
+    }
+
+    // API tải file hóa đơn
+    @GetMapping("/orders/invoice/{id}")
+    public ResponseEntity<Resource> downloadInvoice(@PathVariable Long id) {
+        Order order = orderRepository.findById(id).orElseThrow();
+        if (order.getInvoicePath() == null || order.getInvoicePath().isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        File file = new File(order.getInvoicePath());
+        if (!file.exists()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        FileSystemResource resource = new FileSystemResource(file);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + file.getName())
+                .contentType(MediaType.TEXT_PLAIN)
+                .body(resource);
     }
 
     // API lấy tin nhắn lịch sử (Chỉ gọi một lần khi load trang)
