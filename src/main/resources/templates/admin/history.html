@@ -1,0 +1,36 @@
+<div th:fragment="history">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold text-slate-800 m-0"><i class="fa-solid fa-clock-rotate-left text-admin-blue me-2"></i>Nhật Ký Giao Dịch Chuỗi Hệ Thống</h4>
+        <span class="badge bg-admin-blue-soft text-admin-blue px-3 py-2 rounded-pill fw-bold" th:text="${histories.size()} + ' Đơn hàng phát sinh'"></span >
+    </div>
+
+    <div class="card card-stat overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle custom-table m-0 text-center">
+                <thead class="table-info">
+                <tr>
+                    <th>Mã Đơn</th>
+                    <th>Thời Gian Giao Dịch</th>
+                    <th>Nhân Viên Lập</th>
+                    <th class="text-start">Chi Tiết Hóa Đơn (Số lượng)</th>
+                    <th>Tổng Thu Hệ Thống</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${histories}">
+                    <td><span class="badge bg-light text-slate-700 font-monospace border px-2 py-1" th:text="'#' + ${order.id}"></span></td>
+                    <td class="font-monospace text-slate-600" th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td class="fw-bold text-slate-800" th:text="${order.staff != null ? order.staff.fullName : 'Hệ thống tự động'}"></td>
+                    <td class="text-start">
+                        <ul class="list-unstyled mb-0 space-y-1">
+                            <li th:each="item : ${order.items}" class="d-inline-block bg-light border rounded px-2 py-1 small text-muted m-1"
+                                th:text="${item.product.name} + ' (x' + ${item.quantity} + ')'"></li>
+                        </ul>
+                    </td>
+                    <td class="text-emerald fw-extrabold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

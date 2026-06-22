@@ -1,0 +1,41 @@
+<div th:fragment="products">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold text-slate-800 m-0"><i class="fa-solid fa-box text-admin-blue me-2"></i>Danh Mục Hàng Hóa</h4>
+        <button class="btn btn-primary px-4 py-2 rounded-3" data-bs-toggle="modal" data-bs-target="#productModal" onclick="clearProductForm()">
+            <i class="fa-solid fa-plus me-2"></i>Thêm Hàng Hóa Mới
+        </button>
+    </div>
+
+    <div class="card card-stat overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle custom-table m-0 text-center">
+                <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá bán</th>
+                    <th>Số lượng kho</th>
+                    <th>Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}">
+                    <td><img th:src="${p.image != null ? p.image : '/css/default-prod.png'}" class="product-img" onerror="this.onerror=null; this.src='/css/default-prod.png';"></td>
+                    <td class="fw-bold text-slate-800" th:text="${p.name}"></td>
+                    <td class="text-rose fw-bold" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    <td>
+                            <span class="badge rounded-pill px-3 py-2 font-monospace"
+                                  th:classappend="${p.quantity > 5 ? 'bg-success' : 'bg-danger'}" th:text="${p.quantity}"></span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-warning rounded-2 text-white me-1"
+                                th:data-id="${p.id}" th:data-name="${p.name}" th:data-price="${p.price}" th:data-qty="${p.quantity}"
+                                onclick="editProductFromBtn(this)"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>
+                        <a th:href="@{/admin/products/delete/{id}(id=${p.id})}" class="btn btn-sm btn-danger rounded-2" onclick="return confirm('Xóa mặt hàng này?')"><i class="fa-solid fa-trash"></i> Xóa</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

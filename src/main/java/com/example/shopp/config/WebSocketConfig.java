@@ -1,17 +1,20 @@
 package com.example.shopp.config;
 
-import com.example.shopp.socket.ChatHandler;
+import com.example.shopp.handler.ChatWebSocketHandler;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.socket.config.annotation.EnableWebSocket;
-import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
-import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
+import org.springframework.web.socket.config.annotation.*;
 
 @Configuration
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {
+
+    @Autowired
+    private ChatWebSocketHandler chatWebSocketHandler;
+
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        // Đường dẫn để client kết nối: ws://localhost:8080/chat
-        registry.addHandler(new ChatHandler(), "/chat").setAllowedOrigins("*");
+        // Đăng ký cổng kết nối Socket công khai, cho phép mọi nguồn truy cập (setAllowedOrigins("*"))
+        registry.addHandler(chatWebSocketHandler, "/chat-socket").setAllowedOrigins("*");
     }
 }

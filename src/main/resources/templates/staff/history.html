@@ -1,0 +1,39 @@
+<div th:fragment="history">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold text-slate-800 m-0"><i class="fa-solid fa-clock-rotate-left text-teal me-2"></i>Doanh Số Cá Nhân</h4>
+        <span class="badge bg-teal-soft text-teal px-3 py-2 rounded-pill fw-semibold" th:text="${histories.size()} + ' Đơn hàng'"></span >
+    </div>
+
+    <div class="card border-0 shadow-sm bg-white rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle custom-table m-0 text-center">
+                <thead>
+                <tr>
+                    <th>Mã Đơn</th>
+                    <th>Thời Gian Xuất</th>
+                    <th>Khách Hàng</th>
+                    <th class="text-start">Chi Tiết Mặt Hàng</th>
+                    <th>Tổng Doanh Thu</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${histories}">
+                    <td><span class="badge bg-light text-slate-700 font-monospace border px-2 py-1" th:text="'#' + ${h.id}"></span></td>
+                    <td class="text-slate-600 font-monospace" th:text="${#temporals.format(h.orderDate, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td class="fw-bold text-slate-800 th-name-truncate" th:text="${h.customerName}"></td>
+                    <td class="text-start">
+                        <div class="product-inline-list">
+                                <span th:each="item : ${h.items}" class="product-pill-tag shadow-sm"
+                                      th:text="${item.product.name} + ' (x' + ${item.quantity} + ')'"></span>
+                        </div>
+                    </td>
+                    <td class="text-emerald fw-extrabold text-end pe-4" th:text="${#numbers.formatDecimal(h.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(histories)}">
+                    <td colspan="5" class="text-muted py-5 text-center">Bạn chưa thực hiện giao dịch nào hôm nay.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

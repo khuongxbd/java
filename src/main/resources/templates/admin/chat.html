@@ -1,0 +1,45 @@
+<div th:fragment="chat" class="row g-4 h-100-content">
+    <div class="col-md-4 col-lg-3">
+        <div class="card card-stat p-3 h-100 bg-white">
+            <label class="form-label fw-bold text-slate-600 small uppercase tracking-wider mb-3 px-2">Đường Dây Điều Hành</label>
+            <div class="chat-channels space-y-1">
+                <div class="channel-item active" onclick="switchAdminChannel('ALL', this)">
+                    <div class="channel-icon broadcast"><i class="fa-solid fa-bullhorn text-white"></i></div>
+                    <div class="channel-details">
+                        <span class="fw-bold text-slate-800 small d-block">Kênh Chung Cửa Hàng</span>
+                        <span class="text-muted small text-truncate">Phát loa toàn hệ thống</span>
+                    </div>
+                </div>
+                <div th:each="s : ${staffs}" class="channel-item" th:attr="onclick=|switchAdminChannel('${s.username}', this)|">
+                    <div class="channel-icon colleague"><i class="fa-regular fa-user text-white"></i></div>
+                    <div class="channel-details">
+                        <span class="fw-bold text-slate-800 small d-block" th:text="${s.fullName}">Tên nhân viên</span>
+                        <span class="text-muted small">Nhân viên cấp dưới</span>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" id="chatTarget" value="ALL">
+        </div>
+    </div>
+
+    <div class="col-md-8 col-lg-9 d-flex flex-column">
+        <div class="card card-stat overflow-hidden rounded-4 flex-grow-1 d-flex flex-column h-100 bg-white">
+            <div class="p-3 border-bottom bg-light d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="status-indicator online"></div>
+                    <h6 class="m-0 fw-bold text-slate-800" id="activeChannelTitle">📢 Kênh Chung Cửa Hàng</h6>
+                </div>
+                <button class="btn btn-light btn-sm text-admin-blue" onclick="loadAdminChatHistory()"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+
+            <div id="chatBox" class="chat-messages-container p-4 flex-grow-1"></div>
+
+            <div class="p-3 bg-light border-top">
+                <div class="input-group input-group-merge">
+                    <input type="text" id="chatContent" class="form-control border-0 px-4" placeholder="Nhập chỉ thị, thông điệp truyền tải..." onkeypress="if(event.key === 'Enter') sendMessage()">
+                    <button class="btn btn-primary px-4 shadow-indigo" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i> GỬI CHỈ THỊ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

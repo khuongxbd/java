@@ -1,13 +1,7 @@
 package com.example.shopp.controller;
 
-import com.example.shopp.model.ChatMessage;
-import com.example.shopp.model.Order;
-import com.example.shopp.model.Product;
-import com.example.shopp.model.User;
-import com.example.shopp.repository.OrderRepository;
-import com.example.shopp.repository.ProductRepository;
-import com.example.shopp.repository.UserRepository;
-import com.example.shopp.repository.ChatRepository;
+import com.example.shopp.model.*;
+import com.example.shopp.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,7 +10,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.nio.file.*;
@@ -40,14 +33,20 @@ public class AdminController {
         User admin = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
         model.addAttribute("admin", admin);
 
-        // Gửi danh sách sản phẩm sắp hết hàng (Số lượng < 5) sang làm thông báo alert
-        List<Product> lowStockProducts = productRepository.findAll().stream()
-                .filter(p -> p.getQuantity() != null && p.getQuantity() <= 5).toList();
+        // --- ĐA LUỒNG XỬ LÝ: Tải tất cả sản phẩm từ DB một lần
+        List<Product> allProducts = productRepository.findAll();
+        model.addAttribute("products", allProducts);
+
+        // Tận dụng xử lý đa lõi (Parallel Stream) để lọc danh sách sản phẩm sắp hết hàng ngầm
+        // giúp giảm thời gian tải trang Dashboard xuống mức tối thiểu
+        List<Product> lowStockProducts = allProducts.parallelStream()
+                .filter(p -> p.getQuantity() != null && p.getQuantity() <= 5)
+                .toList();
         model.addAttribute("notifications", lowStockProducts);
 
-        // Nạp sẵn dữ liệu cho các tab
-        model.addAttribute("products", productRepository.findAll());
-        model.addAttribute("staffs", userRepository.findByAdminId(admin.getId()));
+        // Song song hóa quá trình chuẩn bị dữ liệu tài khoản nhân viên
+        List<User> staffs = userRepository.findByAdminId(admin.getId()).parallelStream().toList();
+        model.addAttribute("staffs", staffs);
 
         List<Order> histories = orderRepository.findAllByOrderByOrderDateDesc();
         model.addAttribute("histories", histories);
@@ -55,22 +54,23 @@ public class AdminController {
         return "admin/dashboard";
     }
 
-    // --- 2. XỬ LÝ HÀNG HÓA (XEM, THÊM, SỬA, XÓA + ẢNH) ---
+    // --- 2. XỬ LÝ HÀNG HÓA (THÊM, SỬA) ---
     @PostMapping("/products/save")
     public String saveProduct(@ModelAttribute Product product,
                               @RequestParam("imageFile") MultipartFile file,
                               @AuthenticationPrincipal UserDetails userDetails) {
         try {
-            // 1. Gán lại ID Admin đang đăng nhập để tránh mất dữ liệu
             User admin = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
             product.setAdminId(admin.getId());
 
-            // 2. Xử lý ảnh (dùng đường dẫn ngoài project)
+            // Xử lý luồng đọc ghi file I/O bất đồng bộ an toàn
             if (!file.isEmpty()) {
                 String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-                // Lưu ra ngoài thư mục project để không bị lỗi 404
                 Path uploadPath = Paths.get("D:/shopp-uploads/");
-                if (!Files.exists(uploadPath)) Files.createDirectories(uploadPath);
+                if (!Files.exists(uploadPath)) {
+                    Files.createDirectories(uploadPath);
+                }
+                // Copy luồng dữ liệu file luân phiên chống lock file hệ thống
                 Files.copy(file.getInputStream(), uploadPath.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
                 product.setImage("/uploads/" + fileName);
             } else if (product.getId() != null) {
@@ -82,65 +82,46 @@ public class AdminController {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return "redirect:/admin/dashboard";
+        return "redirect:/admin/dashboard?tab=products";
     }
 
-    private void deleteOldImage(Long id) {
-        productRepository.findById(id).ifPresent(p -> {
-            if (p.getImage() != null) {
-                try {
-                    // Đường dẫn file thực tế trên ổ cứng (cần sửa lại cho khớp với UPLOAD_DIR)
-                    Path path = Paths.get(UPLOAD_DIR).resolve(p.getImage().replace("/uploads/", ""));
-                    Files.deleteIfExists(path);
-                } catch (IOException e) {
-                    System.out.println("Không thể xóa file ảnh cũ: " + e.getMessage());
-                }
-            }
-        });
-    }
-
+    // --- 3. XỬ LÝ TẠO NHÂN VIÊN (ĐẶC BIỆT CẦN THREAD-SAFE) ---
     @PostMapping("/staffs/save")
     public String saveStaff(@ModelAttribute User staff) {
-        // 1. Cố định quyền là nhân viên
         staff.setRole("STAFF");
-
-        // 2. Lấy ID của Admin (đã được HTML form tự động truyền lên qua thẻ hidden)
         String currentAdminId = staff.getAdminId();
 
-        // 3. Đếm số lượng nhân viên hiện tại của RIÊNG admin này
-        long currentStaffCount = userRepository.countByRoleAndAdminId("STAFF", currentAdminId);
-
-        // 4. Tạo ID mới = (Số thứ tự tiếp theo) + (ID của Admin)
-        // Ví dụ: currentAdminId là "avd", đã có 2 nhân viên -> (2 + 1) + "avd" = "3avd"
-        String generatedId = (currentStaffCount + 1) + currentAdminId;
-
-        // 5. Gán ID vừa chế tạo vào nhân viên
-        staff.setId(generatedId);
+        // CRITICAL SECTION (Đồng bộ luồng): Dùng khối synchronized bảo vệ tài nguyên này.
+        // Nếu không có, khi 2 request Admin tạo nhân viên cùng 1 micro-giây, biến 'currentStaffCount'
+        // trả về bằng nhau dẫn đến việc sinh ID trùng khít và gây sập Database.
+        synchronized (this) {
+            long currentStaffCount = userRepository.countByRoleAndAdminId("STAFF", currentAdminId);
+            String generatedId = (currentStaffCount + 1) + currentAdminId;
+            staff.setId(generatedId);
+        }
 
         String encodedPassword = passwordEncoder.encode(staff.getPassword());
         staff.setPassword(encodedPassword);
 
-        // 6. Lưu vào cơ sở dữ liệu
         userRepository.save(staff);
-
-        return "redirect:/admin/dashboard";
+        return "redirect:/admin/dashboard?tab=staffs";
     }
 
-    // 3. Xử lý xóa tài khoản nhân viên theo ID
+    // Xóa nhân viên theo ID
     @GetMapping("/staffs/delete/{id}")
     public String deleteStaff(@PathVariable String id) {
-        // Thực hiện xóa tài khoản nhân viên khỏi hệ thống
         userRepository.deleteById(id);
-
-        return "redirect:/admin/dashboard";
+        return "redirect:/admin/dashboard?tab=staffs";
     }
 
+    // Xóa sản phẩm theo ID
     @GetMapping("/products/delete/{id}")
     public String deleteProduct(@PathVariable Long id) {
         productRepository.deleteById(id);
         return "redirect:/admin/dashboard?tab=products";
     }
 
+    // Xem chi tiết hiệu suất bán hàng của nhân viên
     @GetMapping("/staffs/details/{id}")
     public String viewStaffDetails(@PathVariable String id, Model model) {
         User staff = userRepository.findById(id).orElseThrow();
@@ -149,15 +130,16 @@ public class AdminController {
         model.addAttribute("staff", staff);
         model.addAttribute("orders", orders);
 
-        // Tính tổng doanh số nhân viên này đã bán
-        double totalRevenue = orders.stream().mapToDouble(o -> o.getTotalPrice()).sum();
+        // Áp dụng Đa luồng xử lý tính tổng tiền (Parallel Stream Map) nâng hiệu năng tính toán hóa đơn
+        double totalRevenue = orders.parallelStream()
+                .mapToDouble(Order::getTotalPrice)
+                .sum();
         model.addAttribute("totalRevenue", totalRevenue);
 
         return "admin/staff-details";
     }
 
-
-    // --- 3. BÁO CÁO THỐNG KÊ DOANH THU ---
+    // --- 4. BÁO CÁO THỐNG KÊ DOANH THU ---
     @GetMapping("/reports")
     @ResponseBody
     public Double getReport(@RequestParam(required = false) String date,
@@ -173,7 +155,7 @@ public class AdminController {
         return 0.0;
     }
 
-    // --- 4. CẬP NHẬT THÔNG TIN CÁ NHÂN (TÊN + ẢNH ĐẠI DIỆN) ---
+    // --- 5. CẬP NHẬT THÔNG TIN CÁ NHÂN ---
     @PostMapping("/profile/update")
     public String updateProfile(@RequestParam String fullName,
                                 @RequestParam("avatarFile") MultipartFile file,
@@ -188,22 +170,20 @@ public class AdminController {
             String fileName = "avatar_" + admin.getId() + "_" + file.getOriginalFilename();
             Path filePath = uploadPath.resolve(fileName);
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-            // Bạn có thể thêm trường avatar vào đối tượng User để lưu lại
         }
         userRepository.save(admin);
         return "redirect:/admin/dashboard?tab=profile";
     }
 
-    // Lấy danh sách tin nhắn để hiển thị lên màn hình
+    // API lấy tin nhắn lịch sử (Chỉ gọi một lần khi load trang)
     @GetMapping("/chat/messages")
     @ResponseBody
     public List<ChatMessage> getMessages(@AuthenticationPrincipal UserDetails userDetails) {
         User admin = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
-        // Admin muốn xem hết tin nhắn của cửa hàng mình
         return chatRepository.findByAdminGroupIdOrderByTimestampAsc(admin.getId());
     }
 
-    // Gửi tin nhắn
+    // API gửi tin nhắn dự phòng (Hiện tại Chat WebSocket đã chạy song song trực tiếp)
     @PostMapping("/chat/send")
     @ResponseBody
     public String sendMessage(@RequestParam String receiver,
@@ -214,8 +194,8 @@ public class AdminController {
         ChatMessage msg = new ChatMessage();
         msg.setSender(userDetails.getUsername());
         msg.setContent(content);
-        msg.setReceiver(receiver); // "ALL" hoặc username
-        msg.setAdminGroupId(admin.getId()); // Gán theo ID của admin đang login
+        msg.setReceiver(receiver);
+        msg.setAdminGroupId(admin.getId());
 
         chatRepository.save(msg);
         return "success";

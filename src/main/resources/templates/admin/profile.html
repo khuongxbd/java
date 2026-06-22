@@ -1,0 +1,22 @@
+<div th:fragment="profile" class="max-w-2xl mx-auto">
+    <h4 class="fw-bold text-slate-800 mb-4"><i class="fa-solid fa-user-gear text-admin-blue me-2"></i>Hồ Sơ Hệ Thống (Master Account)</h4>
+
+    <div class="card card-stat p-4 position-relative overflow-hidden">
+        <div style="height: 6px; background: var(--admin-blue); position: absolute; top:0; left:0; right:0;"></div>
+        <form th:action="@{/admin/profile/update}" method="post" enctype="multipart/form-data" class="mt-2">
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-slate-500 uppercase">Mã số gốc căn định:</label>
+                <input type="text" class="form-control bg-light border-0 font-monospace" th:value="${admin.id}" disabled>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-slate-700 uppercase">Tên quản trị hiển thị:</label>
+                <input type="text" name="fullName" class="form-control border-light-dark" th:value="${admin.fullName}" required>
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold text-slate-700 uppercase">Thay đổi chữ ký / Ảnh đại diện thương hiệu:</label>
+                <input type="file" name="avatarFile" class="form-control border-light-dark" accept="image/*">
+            </div>
+            <button type="submit" class="btn btn-success px-4 py-2 font-weight-bold"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Lưu cấu hình tài khoản</button>
+        </form>
+    </div>
+</div>

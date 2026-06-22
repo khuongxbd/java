@@ -2,301 +2,74 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Hệ thống Quản trị Tổng hợp - Admin</title>
+    <title>Hệ thống Quản trị Tổng hợp - Admin Command Desk</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/adashboard.css}">
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <style>
-        .sidebar { height: 100vh; background: #212529; color: white; position: fixed; }
-        .sidebar .nav-link { color: #adb5bd; }
-        .sidebar .nav-link.active { background: #0d6efd; color: white; }
-        .main-content { margin-left: 240px; padding: 20px; }
-        .product-img { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; }
-    </style>
 </head>
 <body>
 
-<div class="sidebar d-flex flex-column p-3" style="width: 240px;">
-    <h4 class="text-center py-3 border-bottom">SHOPP ADMIN</h4>
+<div class="sidebar d-flex flex-column p-4" style="width: 240px;">
+    <div class="py-3 text-center mb-4">
+        <h4 class="text-white fw-black m-0 tracking-wider">SHOPP <span class="text-info">ADMIN</span></h4>
+        <small class="text-slate-500 uppercase tracking-wider font-monospace fs-7">Hệ thống điều hành gốc</small>
+    </div>
+
     <ul class="nav nav-pills flex-column mb-auto" id="adminTab" role="tablist">
-        <li class="nav-item">
-            <button class="nav-link w-100 text-start active" id="notify-tab" data-bs-toggle="tab" data-bs-target="#notify" type="button">🔔 Thông báo</button>
-        </li>
-        <li class="nav-item">
-            <button class="nav-link w-100 text-start" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button">📦 Hàng hóa</button>
-        </li>
-        <li class="nav-item">
-            <button class="nav-link w-100 text-start" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button">📊 Thống kê</button>
-        </li>
-        <li class="nav-item">
-            <button class="nav-link w-100 text-start" id="staffs-tab" data-bs-toggle="tab" data-bs-target="#staffs" type="button">👥 Nhân viên</button>
-        </li>
-        <li class="nav-item">
-            <button class="nav-link w-100 text-start" id="chat-tab" data-bs-toggle="tab" data-bs-target="#chat" type="button">💬 Phòng Chat</button>
-        </li>
-        <li class="nav-item">
-            <button class="nav-link w-100 text-start" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button">👤 Cá nhân</button>
-        </li>
-        <li class="nav-item">
-            <button class="nav-link w-100 text-start" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button">🕒 Lịch sử bán hàng</button>
-        </li>
+        <li class="nav-item"><button class="nav-link w-100 text-start active" id="notify-tab" data-bs-toggle="tab" data-bs-target="#notify" type="button"><i class="fa-solid fa-bell"></i>Thông báo</button></li>
+        <li class="nav-item"><button class="nav-link w-100 text-start" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button"><i class="fa-solid fa-boxes-stacked"></i>Hàng hóa</button></li>
+        <li class="nav-item"><button class="nav-link w-100 text-start" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button"><i class="fa-solid fa-chart-line"></i>Thống kê</button></li>
+        <li class="nav-item"><button class="nav-link w-100 text-start" id="staffs-tab" data-bs-toggle="tab" data-bs-target="#staffs" type="button"><i class="fa-solid fa-users-gear"></i>Nhân viên</button></li>
+        <li class="nav-item"><button class="nav-link w-100 text-start" id="chat-tab" data-bs-toggle="tab" data-bs-target="#chat" type="button"><i class="fa-solid fa-comments"></i>Phòng Chat</button></li>
+        <li class="nav-item"><button class="nav-link w-100 text-start" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button"><i class="fa-solid fa-user-shield"></i>Cá nhân</button></li>
+        <li class="nav-item"><button class="nav-link w-100 text-start" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button"><i class="fa-solid fa-clock-rotate-left"></i>Lịch sử bán</button></li>
     </ul>
-    <hr>
-    <a href="/logout" class="btn btn-danger w-100">Đăng xuất</a>
+    <hr class="text-slate-600">
+    <a href="/logout" class="btn btn-outline-danger w-100 rounded-3 py-2"><i class="fa-solid fa-power-off me-2"></i>Đăng xuất</a>
 </div>
 
 <div class="main-content">
     <div class="tab-content" id="adminTabContent">
-
-        <div class="tab-pane fade" id="staffs" role="tabpanel">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3>👥 Đội ngũ Nhân viên thuộc quyền</h3>
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staffModal" onclick="clearStaffForm()">+ Tạo tài khoản nhân viên</button>
-            </div>
-
-            <table class="table table-bordered table-hover bg-white text-center align-middle">
-                <thead class="table-dark">
-                <tr>
-                    <th>Mã NV</th>
-                    <th>Tên đăng nhập</th>
-                    <th>Họ và tên</th>
-                    <th>Thời gian làm việc (Ca)</th>
-                    <th>Hành động</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="s : ${staffs}">
-                    <td th:text="${s.id}"></td>
-                    <td th:text="${s.username}"></td>
-                    <td th:text="${s.fullName}"></td>
-                    <td th:text="${s.workingTime != null ? s.workingTime : 'Chưa phân ca'}"></td>
-                    <td>
-                        <a th:href="@{/admin/staffs/delete/{id}(id=${s.id})}" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa tài khoản nhân viên này không?')">Xóa TK</a>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(staffs)}">
-                    <td colspan="5" class="text-muted">Chưa có nhân viên nào trong hệ thống.</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="tab-pane fade" id="history" role="tabpanel">
-            <h3>🕒 Lịch sử Bán hàng Hàng ngày</h3>
-            <table class="table table-striped table-bordered bg-white text-center align-middle mt-3">
-                <thead class="table-primary">
-                <tr>
-                    <th>Mã ĐH</th>
-                    <th>Thời gian</th>
-                    <th>Nhân viên thực hiện</th>
-                    <th>Sản phẩm đã bán (SL)</th>
-                    <th>Tổng thu đơn hàng</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="order : ${histories}">
-                    <td th:text="'#' + ${order.id}"></td>
-                    <td th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></td>
-
-                    <td th:text="${order.staff != null ? order.staff.fullName : 'Khách tự đặt'}"></td>
-
-                    <td class="text-start">
-                        <ul class="list-unstyled mb-0">
-                            <li th:each="item : ${order.items}"
-                                th:text="${item.product.name} + ' (x' + ${item.quantity} + ')'">
-                            </li>
-                        </ul>
-                    </td>
-
-                    <td th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'" class="text-success fw-bold"></td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(histories)}">
-                    <td colspan="5" class="text-muted">Chưa có giao dịch nào được ghi nhận.</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="tab-pane fade show active" id="notify" role="tabpanel">
-            <h3>🔔 Trung tâm Cảnh báo Hệ thống</h3>
-            <div class="mt-4">
-                <div th:each="p : ${notifications}" class="alert alert-warning d-flex justify-content-between align-items-center shadow-sm">
-                    <span>⚠️ Mặt hàng <strong><span th:text="${p.name}"></span></strong> trong kho hiện tại chỉ còn lại <strong><span th:text="${p.quantity}"></span></strong> sản phẩm! Vui lòng nhập thêm hàng.</span>
-                    <span class="badge bg-danger">SẮP HẾT HÀNG</span>
-                </div>
-                <div th:if="${#lists.isEmpty(notifications)}" class="alert alert-success">
-                    ✅ Hệ thống vận hành ổn định. Không có mặt hàng nào sắp hết kho!
-                </div>
-            </div>
-        </div>
-
-        <div class="tab-pane fade" id="products" role="tabpanel">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3>📦 Quản lý Danh mục Hàng hóa</h3>
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal" onclick="clearProductForm()">+ Thêm hàng hóa mới</button>
-            </div>
-            <table class="table table-bordered table-hover bg-white text-center align-middle">
-                <thead class="table-dark">
-                <tr>
-                    <th>Ảnh</th>
-                    <th>Tên sản phẩm</th>
-                    <th>Giá bán</th>
-                    <th>Số lượng kho</th>
-                    <th>Hành động</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="p : ${products}">
-                    <td><img th:src="${p.image != null ? p.image : '/css/default-prod.png'}" class="product-img"></td>
-                    <td th:text="${p.name}"></td>
-                    <td th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
-                    <td th:text="${p.quantity}"></td>
-                    <td>
-                        <button class="btn btn-sm btn-warning"
-                                th:data-id="${p.id}"
-                                th:data-name="${p.name}"
-                                th:data-price="${p.price}"
-                                th:data-qty="${p.quantity}"
-                                onclick="editProductFromBtn(this)">
-                            Sửa
-                        </button>
-                        <a th:href="@{/admin/products/delete/{id}(id=${p.id})}" class="btn btn-sm btn-danger" onclick="return confirm('Xóa mặt hàng này?')">Xóa</a>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="tab-pane fade" id="reports" role="tabpanel">
-            <h3>📊 Thống kê Doanh thu Bán hàng</h3>
-            <div class="row g-3 my-3">
-                <div class="col-md-5">
-                    <label class="form-label">Xem theo ngày:</label>
-                    <div class="input-group">
-                        <input type="date" id="searchDate" class="form-control">
-                        <button class="btn btn-dark" onclick="fetchRevenue('date')">Xem báo cáo</button>
-                    </div>
-                </div>
-                <div class="col-md-5">
-                    <label class="form-label">Xem theo tháng/năm:</label>
-                    <div class="input-group">
-                        <input type="number" id="searchMonth" class="form-control" placeholder="Tháng (1-12)">
-                        <input type="number" id="searchYear" class="form-control" placeholder="Năm (2026)">
-                        <button class="btn btn-dark" onclick="fetchRevenue('month')">Xem báo cáo</button>
-                    </div>
-                </div>
-            </div>
-            <div class="card mt-4 bg-primary text-white text-center p-4" style="max-width: 400px;">
-                <h5>TỔNG DOANH THU ĐẠT ĐƯỢC</h5>
-                <h2 id="revenueResult">0 đ</h2>
-            </div>
-        </div>
-
-        <div class="tab-pane fade" id="staffs" role="tabpanel">
-            <h3>👥 Đội ngũ Nhân viên thuộc quyền</h3>
-        </div>
-
-        <div class="tab-pane fade" id="chat" role="tabpanel">
-            <h3>💬 Tổng đài Nhắn tin Điều hành Nội bộ</h3>
-            <div class="row mt-3">
-                <div class="col-md-3">
-                    <label class="form-label">Gửi tới:</label>
-                    <select id="chatTarget" class="form-select">
-                        <option value="ALL">📢 Gửi toàn bộ (Broadcast)</option>
-                        <option th:each="s : ${staffs}" th:value="${s.username}" th:text="'🔒 ' + ${s.fullName}"></option>
-                    </select>
-                </div>
-                <div class="col-md-9">
-                    <div id="chatBox" class="border p-3 mb-2" style="height: 300px; overflow-y: auto; background: #fff;"></div>
-
-                    <div class="input-group">
-                        <input type="text" id="chatContent" class="form-control" placeholder="Nhập nội dung...">
-                        <button class="btn btn-primary" onclick="sendMessage()">Gửi tin</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="tab-pane fade" id="profile" role="tabpanel">
-            <h3>👤 Hồ sơ Cá nhân (Tài khoản Gốc)</h3>
-            <form th:action="@{/admin/profile/update}" method="post" enctype="multipart/form-data" class="mt-4" style="max-width: 500px;">
-                <div class="mb-3">
-                    <label class="form-label">Mã số Admin (Tự quản lý):</label>
-                    <input type="text" class="form-control" th:value="${admin.id}" disabled>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Tên hiển thị công việc:</label>
-                    <input type="text" name="fullName" class="form-control" th:value="${admin.fullName}" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Thay đổi ảnh đại diện:</label>
-                    <input type="file" name="avatarFile" class="form-control" accept="image/*">
-                </div>
-                <button type="submit" class="btn btn-success">Cập nhật thông tin</button>
-            </form>
-        </div>
-
-
-
+        <div class="tab-pane fade show active" id="notify" role="tabpanel"><div th:insert="~{admin/notify :: notify}"></div></div>
+        <div class="tab-pane fade" id="products" role="tabpanel"><div th:insert="~{admin/products :: products}"></div></div>
+        <div class="tab-pane fade" id="reports" role="tabpanel"><div th:insert="~{admin/reports :: reports}"></div></div>
+        <div class="tab-pane fade" id="staffs" role="tabpanel"><div th:insert="~{admin/staffs :: staffs}"></div></div>
+        <div class="tab-pane fade" id="chat" role="tabpanel"><div th:insert="~{admin/chat :: chat}"></div></div>
+        <div class="tab-pane fade" id="profile" role="tabpanel"><div th:insert="~{admin/profile :: profile}"></div></div>
+        <div class="tab-pane fade" id="history" role="tabpanel"><div th:insert="~{admin/history :: history}"></div></div>
     </div>
 </div>
 
-<div class="modal fade" id="productModal" tabindex="-1">
+<div class="modal fade modern-modal" id="productModal" tabindex="-1">
     <div class="modal-dialog">
         <form th:action="@{/admin/products/save}" method="post" enctype="multipart/form-data" class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="mTitle">Thông tin Hàng hóa</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title fw-bold" id="mTitle">Thông tin Hàng hóa</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <input type="hidden" name="id" id="pId">
-                <div class="mb-3">
-                    <label class="form-label">Tên sản phẩm:</label>
-                    <input type="text" name="name" id="pName" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Giá bán (VNĐ):</label>
-                    <input type="number" name="price" id="pPrice" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Số lượng nhập kho:</label>
-                    <input type="number" name="quantity" id="pQuantity" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Hình ảnh sản phẩm:</label>
-                    <input type="file" name="imageFile" class="form-control" accept="image/*">
-                </div>
+                <div class="mb-3"><label class="form-label small fw-bold">Tên sản phẩm:</label><input type="text" name="name" id="pName" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small fw-bold">Giá bán (VNĐ):</label><input type="number" name="price" id="pPrice" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small fw-bold">Số lượng nhập kho:</label><input type="number" name="quantity" id="pQuantity" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small fw-bold">Hình ảnh sản phẩm:</label><input type="file" name="imageFile" class="form-control" accept="image/*"></div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                <button type="submit" class="btn btn-primary">Lưu lại</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button><button type="submit" class="btn btn-primary px-4">Lưu mặt hàng</button></div>
         </form>
     </div>
 </div>
 
-<div class="modal fade" id="staffModal" tabindex="-1">
+<div class="modal fade modern-modal" id="staffModal" tabindex="-1">
     <div class="modal-dialog">
         <form th:action="@{/admin/staffs/save}" method="post" class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Tạo Tài Khoản Nhân Viên</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title fw-bold">Cấp Tài Khoản Nhân Viên</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <input type="hidden" name="adminId" th:value="${admin.id}">
-                <div class="mb-3">
-                    <label class="form-label">Tên đăng nhập (Username):</label>
-                    <input type="text" name="username" id="sUsername" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Mật khẩu:</label>
-                    <input type="password" name="password" id="sPassword" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Họ và tên nhân viên:</label>
-                    <input type="text" name="fullName" id="sFullName" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Thời gian làm việc / Ca trực:</label>
+                <div class="mb-3"><label class="form-label small fw-bold">Tên đăng nhập (Username):</label><input type="text" name="username" id="sUsername" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small fw-bold">Mật khẩu khởi tạo:</label><input type="password" name="password" id="sPassword" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small fw-bold">Họ và tên nhân viên:</label><input type="text" name="fullName" id="sFullName" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label small fw-bold">Phân ca trực nhật làm việc:</label>
                     <select name="workingTime" id="sWorkingTime" class="form-select">
                         <option value="Sáng (07:00 - 15:00)">Ca Sáng (07:00 - 15:00)</option>
                         <option value="Chiều (15:00 - 23:00)">Ca Chiều (15:00 - 23:00)</option>
@@ -304,82 +77,118 @@
                     </select>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                <button type="submit" class="btn btn-success">Tạo tài khoản</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-success px-4">Tạo tài khoản</button></div>
         </form>
     </div>
 </div>
 
-<script>
-    function clearProductForm() {
-        document.getElementById("pId").value = "";
-        document.getElementById("pName").value = "";
-        document.getElementById("pPrice").value = "";
-        document.getElementById("pQuantity").value = "";
-    }
-
-    function editProduct(id, name, price, qty) {
-        document.getElementById("pId").value = id;
-        document.getElementById("pName").value = name;
-        document.getElementById("pPrice").value = price;
-        document.getElementById("pQuantity").value = qty;
-        new bootstrap.Modal(document.getElementById('productModal')).show();
-    }
+<script th:inline="javascript">
+    function clearProductForm() { document.getElementById("pId").value = ""; document.getElementById("pName").value = ""; document.getElementById("pPrice").value = ""; document.getElementById("pQuantity").value = ""; }
+    function editProduct(id, name, price, qty) { document.getElementById("pId").value = id; document.getElementById("pName").value = name; document.getElementById("pPrice").value = price; document.getElementById("pQuantity").value = qty; new bootstrap.Modal(document.getElementById('productModal')).show(); }
+    function editProductFromBtn(btn) { editProduct(btn.getAttribute('data-id'), btn.getAttribute('data-name'), btn.getAttribute('data-price'), btn.getAttribute('data-qty')); }
+    function clearStaffForm() { document.getElementById("sUsername").value = ""; document.getElementById("sPassword").value = ""; document.getElementById("sFullName").value = ""; document.getElementById("sWorkingTime").selectedIndex = 0; }
 
     function fetchRevenue(type) {
         let url = '/admin/reports?';
-        if (type === 'date') {
-            url += 'date=' + document.getElementById("searchDate").value;
-        } else {
-            url += 'month=' + document.getElementById("searchMonth").value + '&year=' + document.getElementById("searchYear").value;
+        url += (type === 'date') ? 'date=' + document.getElementById("searchDate").value : 'month=' + document.getElementById("searchMonth").value + '&year=' + document.getElementById("searchYear").value;
+        fetch(url).then(res => res.json()).then(data => { document.getElementById("revenueResult").innerText = data.toLocaleString('vi-VN') + " đ"; });
+    }
+
+    // --- ENGINE WEBSOCKET SERVER MULTITHREADING CHO ADMIN CAO CẤP ---
+    // Loại bỏ dấu ngoặc kép bên ngoài vì Thymeleaf th:inline sẽ tự điền ngoặc kép chuẩn
+    const currentAdminUsername = [[${admin.username}]];
+    const socketUrl = (window.location.protocol === "https:" ? "wss://" : "ws://") + window.location.host + "/chat-socket";
+    const adminChatSocket = new WebSocket(socketUrl);
+
+    adminChatSocket.onopen = function() {
+        console.log("Admin đã thiết lập phòng điều hành Socket thành công!");
+    };
+
+    // Lắng nghe dữ liệu Socket đổ về thời gian thực
+    adminChatSocket.onmessage = function(event) {
+        const msg = JSON.parse(event.data);
+        if (msg.receiver === 'ALL' || msg.receiver === currentAdminUsername || msg.sender === currentAdminUsername) {
+            appendAdminMessage(msg);
         }
-        fetch(url)
-            .then(res => res.json())
-            .then(data => {
-                document.getElementById("revenueResult").innerText = data.toLocaleString('vi-VN') + " đ";
-            });
+    };
+
+    // Hàm xử lý click chuyển kênh nhân viên mượt mà
+    function switchAdminChannel(target, element) {
+        // Gỡ bỏ trạng thái Active của các kênh cũ
+        document.querySelectorAll('.chat-channels .channel-item').forEach(el => el.classList.remove('active'));
+        // Kích hoạt trạng thái Active cho kênh vừa bấm
+        element.classList.add('active');
+
+        // Cập nhật target và tiêu đề phòng chat
+        document.getElementById("chatTarget").value = target;
+        document.getElementById("activeChannelTitle").innerText = target === 'ALL' ? "📢 Kênh Chung Cửa Hàng" : "🔒 Cuộc trò chuyện riêng: " + target;
+
+        // Tải lại lịch sử tin nhắn của riêng kênh đó
+        loadAdminChatHistory();
     }
 
-    function editProductFromBtn(btn) {
-        const id = btn.getAttribute('data-id');
-        const name = btn.getAttribute('data-name');
-        const price = btn.getAttribute('data-price');
-        const qty = btn.getAttribute('data-qty');
+    // Hàm dựng giao diện tin nhắn bong bóng
+    function appendAdminMessage(msg) {
+        const box = document.getElementById("chatBox");
+        if (!box) return;
 
-        editProduct(id, name, price, qty);
+        const activeTarget = document.getElementById("chatTarget").value;
+        // Thuật toán lọc tin chính xác theo luồng hội thoại đang chọn
+        let isMatch = (activeTarget === 'ALL' && msg.receiver === 'ALL') ||
+            (activeTarget !== 'ALL' && msg.receiver !== 'ALL' && (msg.sender === activeTarget || msg.receiver === activeTarget));
+
+        if (!isMatch) return;
+
+        const isMe = msg.sender === currentAdminUsername;
+        let alignClass = isMe ? 'me' : 'other';
+        let subText = isMe ? 'Bạn' : msg.sender;
+
+        box.innerHTML += `
+            <div class="bubble-wrapper ${alignClass} mb-2">
+                <small class="text-muted d-block font-monospace" style="font-size:0.7rem; margin-bottom:2px;">${subText}</small>
+                <div class="chat-bubble shadow-sm">${msg.content}</div>
+            </div>`;
+        box.scrollTop = box.scrollHeight; // Tự động cuộn xuống dòng tin nhắn mới nhất
     }
 
-    function clearStaffForm() {
-        document.getElementById("sUsername").value = "";
-        document.getElementById("sPassword").value = "";
-        document.getElementById("sFullName").value = "";
-        document.getElementById("sWorkingTime").selectedIndex = 0;
-    }
-
+    // Hàm bắn tin nhắn đi qua luồng Socket Server
     function sendMessage() {
-        const receiver = document.getElementById("chatTarget").value;
-        const content = document.getElementById("chatContent").value;
+        const target = document.getElementById("chatTarget").value;
+        const content = document.getElementById("chatContent").value.trim();
+        if (!content) return;
 
-        if (content.trim() === "") return;
+        // Gửi qua WebSocket thực tế
+        adminChatSocket.send(JSON.stringify({ sender: currentAdminUsername, receiver: target, content: content }));
 
-        // Gửi bằng Fetch API tới Controller
-        const formData = new FormData();
-        formData.append('receiver', receiver);
-        formData.append('content', content);
+        // Mẹo nhỏ: Đề phòng Server Socket không echo ngược lại cho chính người gửi,
+        // ta tự append trực tiếp tin nhắn của mình lên UI để tối ưu trải nghiệm thời gian thực
+        appendAdminMessage({ sender: currentAdminUsername, receiver: target, content: content });
 
-        fetch('/admin/chat/send', {
-            method: 'POST',
-            body: new URLSearchParams(formData)
-        })
-            .then(res => {
-                if (res.ok) {
-                    document.getElementById("chatContent").value = ""; // Xóa ô input
-                    alert("Đã gửi tin!");
-                }
+        document.getElementById("chatContent").value = ""; // Xóa trắng ô nhập liệu
+    }
+
+    // Tải lịch sử chat từ Database thông qua API ngầm
+    function loadAdminChatHistory() {
+        fetch('/admin/chat/messages')
+            .then(res => res.json())
+            .then(messages => {
+                const box = document.getElementById("chatBox");
+                if(!box) return;
+                box.innerHTML = ""; // Làm sạch hộp thoại trước khi nạp lịch sử kênh mới
+                messages.forEach(msg => appendAdminMessage(msg));
             });
     }
+
+    // Khởi tạo phòng chat khi Admin vừa đăng nhập thành công
+    document.addEventListener("DOMContentLoaded", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        if (tab) {
+            const btn = document.getElementById(tab + "-tab");
+            if(btn) btn.click();
+        }
+        loadAdminChatHistory();
+    });
 
 </script>
 </body>

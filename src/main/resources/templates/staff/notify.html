@@ -1,0 +1,27 @@
+<div th:fragment="notify" class="max-w-4xl mx-auto">
+    <div class="d-flex align-items-center mb-4">
+        <h4 class="fw-bold text-slate-800 m-0"><i class="fa-solid fa-bell text-rose me-2"></i>Trung Tâm Thông Báo</h4>
+    </div>
+
+    <div class="space-y-3">
+        <div th:each="p : ${notifications}" class="alert-modern alert-warning d-flex align-items-start gap-3 p-4 shadow-sm">
+            <div class="alert-icon-wrap warning shadow-sm"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong class="text-slate-800 fs-6">Cảnh Báo Hết Hàng Hệ Thống</strong>
+                    <span class="badge bg-rose-soft text-rose rounded-pill px-2 py-1 font-monospace small">SẮP HẾT HÀNG</span>
+                </div>
+                <p class="mb-0 text-slate-600">
+                    Mặt hàng <span class="fw-bold text-slate-800" th:text="${p.name}">Sản phẩm</span> hiện tại chỉ còn lại
+                    <span class="fw-extrabold text-rose" th:text="${p.quantity}">0</span> sản phẩm trên kệ. Vui lòng báo quản lý nhập thêm hàng gấp.
+                </p>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(notifications)}" class="card border-0 shadow-sm p-5 text-center bg-white rounded-4">
+            <div class="success-animated-icon mx-auto mb-4"><i class="fa-regular fa-circle-check"></i></div>
+            <h5 class="fw-bold text-slate-800 mb-2">Hệ Thống Vận Hành Ổn Định</h5>
+            <p class="text-slate-500 max-w-md mx-auto m-0">Tất cả các danh mục sản phẩm của cửa hàng hiện đều đảm bảo đủ nguồn cung cấp trên kệ kho.</p>
+        </div>
+    </div>
+</div>

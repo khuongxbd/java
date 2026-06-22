@@ -1,0 +1,32 @@
+<div th:fragment="profile" class="max-w-2xl mx-auto">
+    <h4 class="fw-bold text-slate-800 mb-4"><i class="fa-regular fa-id-card text-emerald me-2"></i>Hồ Sơ & Lịch Làm Việc</h4>
+
+    <div class="card border-0 shadow-lg p-4 bg-white rounded-4 position-relative overflow-hidden">
+        <div class="profile-gradient-banner"></div>
+        <form th:action="@{/staff/profile/update}" method="post" class="mt-4">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold text-slate-500 uppercase">Mã Nhân Viên (ID)</label>
+                    <input type="text" class="form-control bg-light border-0 text-slate-500 font-monospace" th:value="${staff.id}" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold text-slate-500 uppercase">Tài Khoản Đăng Nhập</label>
+                    <input type="text" class="form-control bg-light border-0 text-slate-500 fw-semibold" th:value="${staff.username}" disabled>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-bold text-slate-700 uppercase">Họ Tên Nhân Viên</label>
+                    <input type="text" name="fullName" class="form-control border-light-dark px-3 py-2" th:value="${staff.fullName}" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-bold text-slate-700 uppercase">Ca Trực Làm Việc Đăng Ký</label>
+                    <select name="workingTime" class="form-select border-light-dark px-3 py-2">
+                        <option value="Sáng (07:00 - 15:00)" th:selected="${staff.workingTime == 'Sáng (07:00 - 15:00)'}">🌅 Ca Sáng (07:00 - 15:00)</option>
+                        <option value="Chiều (15:00 - 23:00)" th:selected="${staff.workingTime == 'Chiều (15:00 - 23:00)'}">🌇 Ca Chiều (15:00 - 23:00)</option>
+                        <option value="Đêm (23:00 - 07:00)" th:selected="${staff.workingTime == 'Đêm (23:00 - 07:00)'}">🌃 Ca Đêm (23:00 - 07:00)</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-emerald px-4 py-2 mt-4 fw-bold shadow-emerald"><i class="fa-regular fa-floppy-disk me-2"></i>CẬP NHẬT THÔNG TIN</button>
+        </form>
+    </div>
+</div>

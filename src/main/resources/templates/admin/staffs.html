@@ -1,0 +1,41 @@
+<div th:fragment="staffs">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold text-slate-800 m-0"><i class="fa-solid fa-users text-admin-blue me-2"></i>Quản Lý Nhân Viên</h4>
+        <button class="btn btn-primary px-4 py-2 rounded-3" data-bs-toggle="modal" data-bs-target="#staffModal" onclick="clearStaffForm()">
+            <i class="fa-solid fa-user-plus me-2"></i>Cấp Tài Khoản Mới
+        </button>
+    </div>
+
+    <div class="card card-stat overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle custom-table m-0 text-center">
+                <thead class="table-dark">
+                <tr>
+                    <th>Mã Hệ Thống</th>
+                    <th>Tên đăng nhập</th>
+                    <th>Họ và tên nhân viên</th>
+                    <th>Phân ca trực nhật</th>
+                    <th>Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${staffs}">
+                    <td class="font-monospace fw-bold text-secondary" th:text="${s.id}"></td>
+                    <td th:text="${s.username}"></td>
+                    <td class="fw-bold text-slate-800" th:text="${s.fullName}"></td>
+                    <td>
+                            <span class="badge bg-admin-blue-soft text-admin-blue px-3 py-2 rounded-pill fw-semibold"
+                                  th:text="${s.workingTime != null ? s.workingTime : 'Chưa phân lịch'}"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/staffs/delete/{id}(id=${s.id})}" class="btn btn-sm btn-outline-danger rounded-2 px-3" onclick="return confirm('Xóa tài khoản này?')"><i class="fa-solid fa-user-minus"></i> Xóa quyền</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(staffs)}">
+                    <td colspan="5" class="text-muted py-4">Chưa có nhân viên trực thuộc quyền quản lý.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

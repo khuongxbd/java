@@ -2,111 +2,200 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard Nhân viên | SHOPP</title>
+    <title>Hệ thống Nghiệp vụ Nhân viên - Staff POS</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/sdashboard.css}">
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <style>
-        .sidebar { height: 100vh; background: #343a40; color: white; position: fixed; width: 250px; }
-        .main-content { margin-left: 250px; padding: 20px; }
-        #chatBox { height: 300px; overflow-y: scroll; background: #fff; border: 1px solid #ddd; padding: 10px; border-radius: 5px; }
-        .nav-link { color: #ccc; }
-        .nav-link.active { background: #0d6efd !important; color: white !important; }
-    </style>
 </head>
 <body>
 
-<div class="sidebar d-flex flex-column p-3">
-    <h4 class="text-white text-center">SHOPP STAFF</h4>
-    <hr>
-    <ul class="nav nav-pills flex-column" id="staffTab">
-        <li class="nav-item"><button class="nav-link active w-100 text-start" data-bs-toggle="tab" data-bs-target="#sales">🛒 Bán hàng</button></li>
-        <li class="nav-item"><button class="nav-link w-100 text-start" data-bs-toggle="tab" data-bs-target="#chat">💬 Nhắn tin</button></li>
-        <li class="nav-item"><button class="nav-link w-100 text-start" data-bs-toggle="tab" data-bs-target="#notify">🔔 Thông báo</button></li>
-        <li class="nav-item"><button class="nav-link w-100 text-start" data-bs-toggle="tab" data-bs-target="#profile">👤 Cá nhân</button></li>
-    </ul>
-    <div class="mt-auto">
-        <a href="/logout" class="btn btn-danger w-100">Đăng xuất</a>
+<div class="sidebar d-flex flex-column p-4" style="width: 240px;">
+    <div class="py-3 text-center mb-4">
+        <h4 class="text-white fw-black m-0 tracking-wider">SHOPP <span class="text-indigo-light">STAFF</span></h4>
+        <small class="text-slate-500 uppercase tracking-wider font-monospace fs-7">Nghiệp vụ nội bộ</small>
     </div>
+
+    <ul class="nav nav-pills flex-column mb-auto" id="staffTab" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start active" id="pos-tab" data-bs-toggle="tab" data-bs-target="#pos" type="button"><i class="fa-solid fa-cash-register"></i>Quầy POS</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start shadow-none" id="notify-tab" data-bs-toggle="tab" data-bs-target="#notify" type="button">
+                <i class="fa-solid fa-bell"></i>Thông báo
+                <span th:if="${notifications != null and !notifications.isEmpty()}" class="badge bg-rose ms-auto font-monospace rounded-circle px-2" th:text="${notifications.size()}"></span>
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start shadow-none" id="chat-tab" data-bs-toggle="tab" data-bs-target="#chat" type="button" onclick="loadChatMessages()"><i class="fa-solid fa-comments"></i>Trò Chuyện</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start shadow-none" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button"><i class="fa-solid fa-chart-line"></i>Doanh Số</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link w-100 text-start shadow-none" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button"><i class="fa-solid fa-user-gear"></i>Tài Khoản</button>
+        </li>
+    </ul>
+
+    <hr class="text-slate-600">
+    <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3">
+        <div class="avatar-circle-sm bg-indigo text-white fw-bold text-center rounded-circle" style="width:32px; height:32px; line-height:32px; font-size:0.85rem;" th:text="${#strings.substring(staff.fullName,0,1)}">N</div>
+        <div class="overflow-hidden"><strong class="text-white small d-block text-truncate" th:text="${staff.fullName}">Nhân viên</strong></div>
+    </div>
+    <a href="/logout" class="btn btn-sm btn-outline-danger w-100 rounded-3 py-2 fw-semibold"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</a>
 </div>
 
 <div class="main-content">
-    <div class="tab-content">
-        <div class="tab-pane fade show active" id="sales">
-            <h3>🛒 Danh mục sản phẩm</h3>
-            <table class="table table-hover mt-3">
-                <thead class="table-dark"><tr><th>Tên</th><th>Giá</th><th>Tồn kho</th><th>Action</th></tr></thead>
-                <tbody>
-                <tr th:each="p : ${products}">
-                    <td th:text="${p.name}"></td>
-                    <td th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
-                    <td th:text="${p.quantity}"></td>
-                    <td>
-                        <button class="btn btn-primary btn-sm" th:onclick="'processSale('+${p.id}+')'">Bán hàng</button>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="tab-pane fade" id="chat">
-            <h3>💬 Nhắn tin trực tuyến</h3>
-            <div id="chatBox" class="mt-3"></div>
-            <div class="input-group mt-3">
-                <input type="text" id="msgInput" class="form-control" placeholder="Nhập tin nhắn...">
-                <button class="btn btn-success" onclick="sendMessage()">Gửi</button>
-            </div>
-        </div>
-
-        <div class="tab-pane fade" id="notify">
-            <h3>🔔 Thông báo hệ thống</h3>
-            <div id="notificationArea" class="mt-3">
-            </div>
-        </div>
-
-        <div class="tab-pane fade" id="profile">
-            <h3>👤 Hồ sơ cá nhân</h3>
-            <form action="/staff/profile/update" method="post" class="mt-3" style="max-width: 400px;">
-                <div class="mb-3"><label>Tên hiển thị:</label><input type="text" class="form-control" th:value="${staff.fullName}"></div>
-                <button type="submit" class="btn btn-success">Cập nhật</button>
-            </form>
-        </div>
+    <div class="tab-content" id="staffTabContent">
+        <div class="tab-pane fade show active" id="pos" role="tabpanel" th:insert="~{staff/pos :: pos}"></div>
+        <div class="tab-pane fade" id="notify" role="tabpanel" th:insert="~{staff/notify :: notify}"></div>
+        <div class="tab-pane fade" id="chat" role="tabpanel" th:insert="~{staff/chat :: chat}"></div>
+        <div class="tab-pane fade" id="history" role="tabpanel" th:insert="~{staff/history :: history}"></div>
+        <div class="tab-pane fade" id="profile" role="tabpanel" th:insert="~{staff/profile :: profile}"></div>
     </div>
 </div>
 
-<script>
-    // 1. Logic WebSocket (Chat)
+<script th:inline="javascript">
+    const currentUsername = [[${staff.username}]];
+    let cart = [];
 
-    const socket = new WebSocket("ws://" + window.location.host + "/chat");
+    // --- ENGINE SOCKET REAL-TIME ---
+    const socketUrl = (window.location.protocol === "https:" ? "wss://" : "ws://") + window.location.host + "/chat-socket";
+    const chatSocket = new WebSocket(socketUrl);
 
-    socket.onopen = function(e) {
-        console.log("Kết nối Chat thành công!");
+    chatSocket.onmessage = function(event) {
+        const msg = JSON.parse(event.data);
+        if (msg.receiver === 'ALL' || msg.receiver === currentUsername || msg.sender === currentUsername) {
+            appendSingleMessage(msg);
+        }
     };
 
-    socket.onmessage = function(event) {
-        document.getElementById('chatBox').innerHTML += `<p><b>Admin:</b> ${event.data}</p>`;
-    };
-
-    function sendMessage() {
-        const msg = document.getElementById('msgInput').value;
-        socket.send(msg); // Gửi tin nhắn qua WebSocket
-        document.getElementById('msgInput').value = '';
+    function switchChannel(target, element) {
+        document.querySelectorAll('.channel-item').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+        document.getElementById("chatTarget").value = target;
+        document.getElementById("activeChannelTitle").innerText = target === 'ALL' ? "📢 Kênh Chung Cửa Hàng" : "🔒 Cuộc trò chuyện: " + target;
+        loadChatMessages();
     }
 
-    socket.onmessage = function(event) {
-        document.getElementById('chatBox').innerHTML += `<p><b>Admin:</b> ${event.data}</p>`;
-    };
+    function appendSingleMessage(msg) {
+        const box = document.getElementById("chatBox");
+        if (!box) return;
 
-    // 2. Logic Bán hàng (Async - Multithreading gọi backend)
-    function processSale(productId) {
-        if(!confirm("Xác nhận xuất kho sản phẩm này?")) return;
+        const activeTarget = document.getElementById("chatTarget").value;
+        let isMatch = (activeTarget === 'ALL' && msg.receiver === 'ALL') ||
+            (activeTarget !== 'ALL' && msg.receiver !== 'ALL' && (msg.sender === activeTarget || msg.receiver === activeTarget));
 
-        fetch('/staff/sell?productId=' + productId, { method: 'POST' })
-            .then(res => {
-                if(res.ok) alert("Đã xử lý bán hàng thành công!");
-                else alert("Lỗi khi bán hàng!");
+        if (!isMatch) return;
+
+        const isMe = msg.sender === currentUsername;
+        let alignClass = isMe ? 'me' : 'other';
+        let subText = isMe ? 'Bạn' : msg.sender;
+
+        box.innerHTML += `
+            <div class="bubble-wrapper ${alignClass}">
+                <small class="text-slate-400 mb-1 px-1" style="font-size:0.7rem;">${subText}</small>
+                <div class="chat-bubble shadow-sm">${msg.content}</div>
+            </div>
+        `;
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function loadChatMessages() {
+        fetch('/staff/chat/messages')
+            .then(res => res.json())
+            .then(messages => {
+                const box = document.getElementById("chatBox");
+                if(!box) return;
+                box.innerHTML = "";
+                messages.forEach(msg => appendSingleMessage(msg));
             });
     }
-</script>
 
+    function sendChatMessage() {
+        const target = document.getElementById("chatTarget").value;
+        const content = document.getElementById("chatContent").value.trim();
+        if (!content) return;
+
+        chatSocket.send(JSON.stringify({ sender: currentUsername, receiver: target, content: content }));
+        document.getElementById("chatContent").value = "";
+    }
+
+    // --- CÁC HÀM CƠ CHẾ POS GIỎ HÀNG ---
+    function addToCart(id, name, price, maxQty) {
+        if (maxQty <= 0) { alert("Sản phẩm đã cháy hàng!"); return; }
+        let exist = cart.find(i => i.id === id);
+        if (exist) {
+            if (exist.quantity >= maxQty) { alert("Vượt quá số lượng sẵn có!"); return; }
+            exist.quantity++;
+        } else {
+            cart.push({ id: id, name: name, price: price, quantity: 1, maxQty: maxQty });
+        }
+        renderCart();
+    }
+
+    function changeQty(id, qty) {
+        let item = cart.find(i => i.id === id);
+        if (!item) return;
+        let nQty = parseInt(qty);
+        if (nQty <= 0) { removeFromCart(id); return; }
+        if (nQty > item.maxQty) { alert("Hàng tồn kho không đủ!"); item.quantity = item.maxQty; }
+        else { item.quantity = nQty; }
+        renderCart();
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(i => i.id !== id);
+        renderCart();
+    }
+
+    function renderCart() {
+        const tbody = document.getElementById("cartTableBody");
+        if (cart.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center py-5"><div class="text-muted mb-2"><i class="fa-solid fa-basket-shopping fs-1 text-slate-300"></i></div><span class="text-slate-400 small">Chọn sản phẩm bên trái để lên đơn</span></td></tr>`;
+            document.getElementById("cartTotalPrice").innerText = "0 đ";
+            return;
+        }
+        let html = "", total = 0;
+        cart.forEach(item => {
+            let sub = item.price * item.quantity; total += sub;
+            html += `
+                <tr class="border-bottom-subtle">
+                    <td class="small fw-bold text-slate-700 text-truncate" style="max-width:120px;">${item.name}</td>
+                    <td><input type="number" class="form-control form-control-sm text-center border-light-dark font-monospace" style="width:60px; padding:2px;" value="${item.quantity}" min="1" max="${item.maxQty}" onchange="changeQty(${item.id}, this.value)"></td>
+                    <td class="small fw-bold text-slate-600">${sub.toLocaleString('vi-VN')} đ</td>
+                    <td><button class="btn btn-sm text-rose p-0 border-0" onclick="removeFromCart(${item.id})"><i class="fa-solid fa-trash-can"></i></button></td>
+                </tr>`;
+        });
+        tbody.innerHTML = html;
+        document.getElementById("cartTotalPrice").innerText = total.toLocaleString('vi-VN') + " đ";
+    }
+
+    function submitCheckoutForm() {
+        if (cart.length === 0) { alert("Giỏ hàng đang trống!"); return; }
+        let name = document.getElementById("customerName").value.trim() || "Khách Vãng Lai";
+        let params = new URLSearchParams();
+        params.append("customerName", name);
+        cart.forEach(i => { params.append("productIds", i.id); params.append("quantities", i.quantity); });
+
+        fetch('/staff/orders/save', { method: 'POST', body: params })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message); cart = []; renderCart(); location.reload();
+            });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        if (tab) {
+            const btn = document.getElementById(tab + "-tab");
+            if(btn) btn.click();
+        }
+    });
+</script>
 </body>
 </html>
