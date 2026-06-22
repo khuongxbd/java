@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Giới thiệu - SHOPP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #4f46e5; --text: #1e293b; --text-muted: #94a3b8; }
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #fafafa; color: var(--text); }
+        .site-nav { background: #111827; }
+        .site-nav .navbar { padding: 14px 0; }
+        .site-nav .nav-links { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+        .site-nav .nav-links a { color: rgba(255,255,255,.65); text-decoration: none; font-size: .875rem; font-weight: 500; padding: 6px 16px; border-radius: 8px; transition: all .2s; }
+        .site-nav .nav-links a:hover, .site-nav .nav-links a.active { color: #fff; background: rgba(255,255,255,.08); }
+        .site-nav .brand { font-weight: 800; font-size: 1.15rem; color: #fff; text-decoration: none; letter-spacing: -.5px; }
+        .site-nav .brand i { color: var(--accent); }
+        .btn-login { border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: .8rem; font-weight: 600; padding: 7px 20px; border-radius: 8px; transition: all .2s; }
+        .btn-login:hover { background: #fff; color: #111827; border-color: #fff; }
+        footer { background: #fff; border-top: 1px solid #f1f5f9; padding: 24px 0; color: var(--text-muted); font-size: .8rem; }
+    </style>
+</head>
+<body>
+
+<div class="site-nav">
+    <div class="container">
+        <nav class="navbar d-flex align-items-center justify-content-between">
+            <a class="brand" th:href="@{/}"><i class="fa-solid fa-bag-shopping me-2"></i>SHOPP</a>
+            <ul class="nav-links d-none d-md-flex">
+                <li><a th:href="@{/}">Trang chủ</a></li>
+                <li><a th:href="@{/}">Sản phẩm</a></li>
+                <li><a th:href="@{/about}" class="active">Giới thiệu</a></li>
+                <li><a th:href="@{/contact}">Liên hệ</a></li>
+            </ul>
+            <a th:href="@{/login}" class="btn-login text-decoration-none">
+                <i class="fa-solid fa-right-to-bracket me-1"></i>Đăng nhập
+            </a>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5" style="max-width: 720px;">
+    <div class="text-center mb-5">
+        <div style="width:64px; height:64px; background: linear-gradient(135deg,#6366f1,#8b5cf6); border-radius:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:16px;">
+            <i class="fa-solid fa-bag-shopping text-white fs-4"></i>
+        </div>
+        <h2 class="fw-bold mb-2" style="letter-spacing:-.5px;">Về SHOPP</h2>
+        <p class="text-muted" style="font-size:.95rem;">Hệ thống quản lý bán hàng hiện đại, đơn giản và hiệu quả.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4">
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-star text-warning me-2"></i>Sứ mệnh của chúng tôi</h5>
+        <p style="color:#475569; line-height:1.8;">
+            SHOPP được xây dựng với mục tiêu giúp các cửa hàng bán lẻ quản lý hoạt động kinh doanh một cách dễ dàng
+            và chuyên nghiệp. Từ quản lý kho hàng, bán hàng tại quầy (POS), theo dõi doanh thu đến giao tiếp nội bộ
+            — tất cả đều nằm trong một hệ thống duy nhất.
+        </p>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <div style="color:var(--accent);" class="mb-2"><i class="fa-solid fa-shield-halved fs-4"></i></div>
+                <h6 class="fw-bold">Uy tín & Bảo mật</h6>
+                <p class="text-muted small mb-0">Dữ liệu được bảo vệ an toàn, đảm bảo thông tin kinh doanh luôn được bảo mật tuyệt đối.</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <div style="color:var(--accent);" class="mb-2"><i class="fa-solid fa-gauge-high fs-4"></i></div>
+                <h6 class="fw-bold">Nhanh chóng & Hiệu quả</h6>
+                <p class="text-muted small mb-0">Giao diện thân thiện, thao tác nhanh giúp nhân viên phục vụ khách hàng tốt hơn.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center">
+    <p class="mb-0">&copy; 2026 SHOPP — Hệ thống quản lý bán hàng</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

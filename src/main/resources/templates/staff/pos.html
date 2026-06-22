@@ -9,9 +9,10 @@
             <div class="col" th:each="p : ${products}">
                 <div class="card h-100 border-0 shadow-sm product-card overflow-hidden position-relative"
                      th:onclick="addToCart([[${p.id}]], [[${p.name}]], [[${p.price}]], [[${p.quantity}]])">
-                    <div class="position-relative overflow-hidden bg-light" style="height: 160px;">
+                    <div class="position-relative overflow-hidden" style="height: 180px; background: #f8f9fa;">
                         <img th:src="${p.image != null and p.image != '' ? p.image : '/css/default-prod.png'}"
-                             class="w-100 h-100 object-fit-cover transition-transform"
+                             class="w-100 h-100 object-fit-contain p-2"
+                             style="transition: transform .2s;"
                              onerror="this.onerror=null; this.src='/css/default-prod.png';">
                         <span class="position-absolute top-2 end-2 badge rounded-pill backdrop-blur font-monospace px-2 py-1"
                               th:classappend="${p.quantity > 5 ? 'bg-emerald text-white' : 'bg-rose text-white'}"

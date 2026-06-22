@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng Ký - SHOPP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #fafafa; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .register-card { width: 420px; border: none; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,.07); }
+        .register-card .card-body { padding: 36px 32px; }
+        .brand-icon { width: 48px; height: 48px; background: linear-gradient(135deg,#6366f1,#8b5cf6); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        .form-control, .form-control:focus { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; font-size: .9rem; }
+        .form-control:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+        .btn-register { background: #4f46e5; color: #fff; font-weight: 700; font-size: .9rem; border: none; border-radius: 10px; padding: 11px; transition: opacity .2s; }
+        .btn-register:hover { opacity: .85; color: #fff; }
+        .login-link a { color: #4f46e5; text-decoration: none; font-weight: 600; }
+        .login-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="card register-card">
+    <div class="card-body text-center">
+        <div class="brand-icon"><i class="fa-solid fa-bag-shopping text-white"></i></div>
+        <h4 class="fw-bold mb-1" style="letter-spacing:-.5px;">Tạo tài khoản</h4>
+        <p class="text-muted small mb-4">Đăng ký để bắt đầu sử dụng SHOPP</p>
+
+        <div th:if="${error}" class="alert alert-danger small p-2 mb-3" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-success small p-2 mb-3" th:text="${success}"></div>
+
+        <form th:action="@{/register}" method="post" class="text-start">
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Họ và tên</label>
+                <input type="text" name="fullName" class="form-control" placeholder="Nguyễn Văn A" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Tên đăng nhập</label>
+                <input type="text" name="username" class="form-control" placeholder="username" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Mật khẩu</label>
+                <input type="password" name="password" class="form-control" placeholder="Tối thiểu 3 ký tự" required>
+            </div>
+            <button type="submit" class="btn btn-register w-100 mt-1">
+                <i class="fa-solid fa-user-plus me-2"></i>Đăng ký
+            </button>
+        </form>
+
+        <p class="login-link mt-3 mb-0 small">
+            Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a>
+        </p>
+    </div>
+</div>
+
+</body>
+</html>

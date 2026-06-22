@@ -184,8 +184,34 @@
         fetch('/staff/orders/save', { method: 'POST', body: params })
             .then(res => res.json())
             .then(data => {
-                alert(data.message); cart = []; renderCart(); location.reload();
-            });
+                if (data.status === 'SUCCESS') {
+                    // Tính tổng tiền giỏ hàng
+                    let total = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+                    document.getElementById("invoiceTotal").innerText = total.toLocaleString('vi-VN') + " đ";
+                    document.getElementById("invoiceCustomer").innerText = name;
+                    document.getElementById("invoiceItemCount").innerText = cart.length + " sản phẩm";
+
+                    // Link tải hóa đơn
+                    if (data.invoicePath) {
+                        // Lấy orderId từ path: .../invoices/HoaDon_123.txt
+                        let match = data.invoicePath.match(/HoaDon_(\d+)\.txt/);
+                        if (match) {
+                            let orderId = match[1];
+                            document.getElementById("invoiceDownloadLink").href = '/staff/orders/invoice/' + orderId;
+                            document.getElementById("invoiceDownloadLink").style.display = 'inline-flex';
+                        }
+                    } else {
+                        document.getElementById("invoiceDownloadLink").style.display = 'none';
+                    }
+
+                    cart = [];
+                    renderCart();
+                    new bootstrap.Modal(document.getElementById('invoiceModal')).show();
+                } else {
+                    alert("Lỗi: " + (data.message || "Không thể thanh toán"));
+                }
+            })
+            .catch(err => alert("Lỗi kết nối: " + err.message));
     }
 
     document.addEventListener("DOMContentLoaded", function() {
@@ -197,5 +223,39 @@
         }
     });
 </script>
+
+<!-- Modal Hóa Đơn Thanh Toán Thành Công -->
+<div class="modal fade" id="invoiceModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-body text-center p-5">
+                <div style="width:64px; height:64px; background:#ecfdf5; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; margin-bottom:16px;">
+                    <i class="fa-solid fa-check text-success fs-3"></i>
+                </div>
+                <h5 class="fw-bold mb-1">Thanh toán thành công!</h5>
+                <p class="text-muted small mb-3" id="invoiceItemCount">-</p>
+
+                <div class="bg-light rounded-3 p-3 mb-3 text-start">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Khách hàng:</span>
+                        <span class="fw-semibold" id="invoiceCustomer">-</span>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span class="text-muted">Tổng tiền:</span>
+                        <span class="fw-bold text-success" id="invoiceTotal">-</span>
+                    </div>
+                </div>
+
+                <a id="invoiceDownloadLink" href="#" class="btn btn-outline-primary btn-sm rounded-pill w-100 mb-2" style="display:none;">
+                    <i class="fa-solid fa-download me-1"></i>Tải hóa đơn
+                </a>
+                <button class="btn btn-dark btn-sm rounded-pill w-100" data-bs-dismiss="modal" onclick="location.reload()">
+                    <i class="fa-solid fa-cash-register me-1"></i>Tiếp tục bán hàng
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>

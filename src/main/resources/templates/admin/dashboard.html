@@ -20,7 +20,7 @@
     </div>
 
     <ul class="nav nav-pills flex-column mb-auto" id="adminTab" role="tablist">
-        <li class="nav-item"><button class="nav-link w-100 text-start active" id="notify-tab" data-bs-toggle="tab" data-bs-target="#notify" type="button"><i class="fa-solid fa-bell"></i>Thông báo</button></li>
+        <li class="nav-item"><button class="nav-link w-100 text-start active" id="notify-tab" data-bs-toggle="tab" data-bs-target="#notify" type="button"><i class="fa-solid fa-bell"></i>Thông báo<span th:if="${unreadCount > 0}" class="badge bg-danger ms-2 rounded-circle font-monospace px-2" th:text="${unreadCount}"></span></button></li>
         <li class="nav-item"><button class="nav-link w-100 text-start" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button"><i class="fa-solid fa-boxes-stacked"></i>Hàng hóa</button></li>
         <li class="nav-item"><button class="nav-link w-100 text-start" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button"><i class="fa-solid fa-chart-line"></i>Thống kê</button></li>
         <li class="nav-item"><button class="nav-link w-100 text-start" id="staffs-tab" data-bs-toggle="tab" data-bs-target="#staffs" type="button"><i class="fa-solid fa-users-gear"></i>Nhân viên</button></li>
@@ -84,6 +84,14 @@
 
 <script th:inline="javascript">
     function clearProductForm() { document.getElementById("pId").value = ""; document.getElementById("pName").value = ""; document.getElementById("pPrice").value = ""; document.getElementById("pQuantity").value = ""; }
+
+    // --- THÔNG BÁO ---
+    function markRead(id) {
+        fetch('/admin/notifications/read/' + id, { method: 'POST' }).then(() => location.reload());
+    }
+    function markAllRead() {
+        fetch('/admin/notifications/read-all', { method: 'POST' }).then(() => location.reload());
+    }
     function editProduct(id, name, price, qty) { document.getElementById("pId").value = id; document.getElementById("pName").value = name; document.getElementById("pPrice").value = price; document.getElementById("pQuantity").value = qty; new bootstrap.Modal(document.getElementById('productModal')).show(); }
     function editProductFromBtn(btn) { editProduct(btn.getAttribute('data-id'), btn.getAttribute('data-name'), btn.getAttribute('data-price'), btn.getAttribute('data-qty')); }
     function clearStaffForm() { document.getElementById("sUsername").value = ""; document.getElementById("sPassword").value = ""; document.getElementById("sFullName").value = ""; document.getElementById("sWorkingTime").selectedIndex = 0; }
@@ -91,7 +99,13 @@
     function fetchRevenue(type) {
         let url = '/admin/reports?';
         url += (type === 'date') ? 'date=' + document.getElementById("searchDate").value : 'month=' + document.getElementById("searchMonth").value + '&year=' + document.getElementById("searchYear").value;
-        fetch(url).then(res => res.json()).then(data => { document.getElementById("revenueResult").innerText = data.toLocaleString('vi-VN') + " đ"; });
+        fetch(url)
+            .then(res => res.text())
+            .then(text => {
+                let num = parseFloat(text);
+                if (isNaN(num)) num = 0;
+                document.getElementById("revenueResult").innerText = num.toLocaleString('vi-VN') + " đ";
+            });
     }
 
     // --- ENGINE WEBSOCKET SERVER MULTITHREADING CHO ADMIN CAO CẤP ---

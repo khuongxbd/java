@@ -182,6 +182,7 @@ body {
 .custom-table thead { background-color: var(--slate-100); color: var(--slate-600); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .custom-table th, .custom-table td { padding: 16px 12px; border-bottom: 1px solid var(--slate-100); }
 
-.product-pill-tag { background: var(--slate-50); border: 1px solid #e2e8f0; color: var(--slate-700); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; display: inline-block; margin: 2px; }
+.product-pill-tag { background: var(--slate-50); border: 1px solid #e2e8f0; color: var(--slate-700); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; display: inline-block; margin: 2px; transition: all .15s; }
+.product-pill-tag:hover { background: var(--indigo); color: #fff; border-color: var(--indigo); }
 .profile-gradient-banner { height: 10px; background: linear-gradient(90deg, var(--indigo) 0%, var(--emerald) 100%); position: absolute; top: 0; left: 0; right: 0; }
 .th-name-truncate { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
